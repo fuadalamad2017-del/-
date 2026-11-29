@@ -85,11 +85,13 @@ button.secondary{background:#e5eee6;color:#19462a}button.danger{background:#9b2c
 </section>
 <section class="card">
 <div class="btns">
+<button onclick="finishBatch()">إنهاء الدفعة وأرشفتها</button>
+<button class="secondary" onclick="showArchive()">عرض الدفعات السابقة</button>
 <button onclick="exportData()">تنزيل نسخة احتياطية CSV</button>
 <button class="secondary" onclick="window.print()">طباعة التقرير</button>
-<button class="danger" onclick="resetData()">مسح جميع البيانات</button>
+<button class="danger" onclick="resetData()">مسح بيانات الدفعة الحالية</button>
 </div>
-<p class="note">تُحفظ البيانات تلقائيًا داخل المتصفح على هذا الجهاز. احتفظ بنسخة CSV احتياطية عند الحاجة، ولا تمسح بيانات المتصفح قبل أخذ نسخة.</p>
+<div id="archiveView" class="note" style="display:none"></div><p class="note">تُحفظ البيانات تلقائيًا داخل المتصفح على هذا الجهاز. احتفظ بنسخة CSV احتياطية عند الحاجة، ولا تمسح بيانات المتصفح قبل أخذ نسخة.</p>
 </section>
 </main>
 <script>
@@ -104,13 +106,19 @@ data.weeks.forEach(w=>{if(!Array.isArray(w.mort))w.mort=Array(7).fill('');if(!Ar
 const $=id=>document.getElementById(id), num=v=>Number(v)||0, sum=a=>a.reduce((s,x)=>s+num(x),0);
 $('week').innerHTML=weekNames.map((w,i)=>`<option value="${i}">الأسبوع ${w}</option>`).join('');
 function save(){['start','batch','date','feedIn','feedOut','slaughter','market'].forEach(k=>data[k]=$(k).value);localStorage.setItem('poultryCard',JSON.stringify(data));summary();$('saved').textContent='✓ تم الحفظ تلقائيًا';}
-function render(){let wi=+$('week').value,w=data.weeks[wi];$('days').innerHTML=dayNames.map((d,i)=>`<div class="day"><div class="dayhead">${d}</div><div class="fields"><div class="field"><label>الوفيات (حبة)</label><input type="number" min="0" step="1" inputmode="numeric" aria-label="وفيات ${d}" value="${w.mort[i]??''}" data-k="mort" data-i="${i}"></div><div class="field"><label>العلف المستهلك</label><input type="number" min="0" step="any" inputmode="decimal" aria-label="علف ${d}" value="${w.feed[i]??''}" data-k="feed" data-i="${i}"></div></div></div>`).join('');document.querySelectorAll('#days input').forEach(el=>el.addEventListener('input',e=>{let x=e.target;data.weeks[wi][x.dataset.k][+x.dataset.i]=x.value;save();weekTotals();}));weekTotals();}
+function render(){let wi=+$('week').value,w=data.weeks[wi];$('days').innerHTML=dayNames.map((d,i)=>`<div class="day"><div class="dayhead">${d} — العمر: ${wi*7+i+1} يوم</div><div class="fields"><div class="field"><label>الوفيات (حبة)</label><input type="number" min="0" step="1" inputmode="numeric" aria-label="وفيات ${d}" value="${w.mort[i]??''}" data-k="mort" data-i="${i}"></div><div class="field"><label>العلف المستهلك</label><input type="number" min="0" step="any" inputmode="decimal" aria-label="علف ${d}" value="${w.feed[i]??''}" data-k="feed" data-i="${i}"></div></div></div>`).join('');document.querySelectorAll('#days input').forEach(el=>el.addEventListener('input',e=>{let x=e.target;data.weeks[wi][x.dataset.k][+x.dataset.i]=x.value;save();weekTotals();}));weekTotals();}
 function weekTotals(){let w=data.weeks[+$('week').value];$('mortTotal').textContent=sum(w.mort);$('feedTotal').textContent=sum(w.feed);}
 function summary(){let m=sum(data.weeks.flatMap(w=>w.mort)),f=sum(data.weeks.flatMap(w=>w.feed)),age=data.weeks.reduce((a,w)=>a+w.mort.filter(x=>x!=='').length,0),out=num(data.slaughter)+num(data.market);$('allMort').textContent=m;$('allFeed').textContent=f;$('age').textContent=age;$('outBirds').textContent=out;$('remaining').textContent=num(data.start)-m-out;$('remainingFeed').textContent=num(data.feedIn)-f-num(data.feedOut);}
 ['start','batch','date','feedIn','feedOut','slaughter','market'].forEach(k=>$(k).addEventListener('input',save));
 $('week').addEventListener('change',render);
 function exportData(){let rows=[['الأسبوع','اليوم','الوفيات (حبة)','العلف المستهلك'],...data.weeks.flatMap((w,i)=>dayNames.map((d,j)=>[weekNames[i],d,w.mort[j],w.feed[j]])),[],['عدد الدجاج عند البداية',data.start],['العلف الوارد',data.feedIn],['العلف المنقول',data.feedOut],['مجموع الذبح',data.slaughter],['مجموع التسويق',data.market]];let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='سجل-عالم-الدواجن.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
-function resetData(){if(confirm('هل أنت متأكد؟ سيتم مسح جميع بيانات الدفعة من هذا الجهاز.')){localStorage.removeItem('poultryCard');location.reload();}}
+function getArchive(){try{return JSON.parse(localStorage.getItem('poultryBatchesArchive')||'[]')}catch(e){return []}}
+function finishBatch(){if(!confirm('إنهاء الدفعة الحالية وحفظها في سجل الدفعات السابقة، ثم بدء دفعة جديدة؟'))return;
+let archive=getArchive(); archive.unshift({endedAt:new Date().toISOString(),name:data.batch||'دفعة بدون اسم',data:JSON.parse(JSON.stringify(data))});
+localStorage.setItem('poultryBatchesArchive',JSON.stringify(archive));localStorage.setItem('poultryCard',JSON.stringify(fresh()));alert('تم حفظ الدفعة السابقة. يمكنك بدء تسجيل دفعة جديدة الآن.');location.reload();}
+function showArchive(){let box=$('archiveView'),a=getArchive();box.style.display='block';box.innerHTML='<b>سجل الدفعات السابقة ('+a.length+')</b><br>'+(a.length?a.map((x,i)=>'<div style="padding:8px;margin:6px 0;border:1px solid #d6e0d8;border-radius:8px"><b>'+(i+1)+'. '+escapeHtml(x.name)+'</b><br><small>تاريخ الأرشفة: '+new Date(x.endedAt).toLocaleString()+'</small><br>عدد البداية: '+(x.data.start||0)+' — الوفيات: '+sum(x.data.weeks.flatMap(w=>w.mort))+' — العلف: '+sum(x.data.weeks.flatMap(w=>w.feed))+'</div>').join(''):'لا توجد دفعات محفوظة بعد');}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+function resetData(){if(confirm('هل أنت متأكد؟ سيتم مسح بيانات الدفعة الحالية فقط، ولن تُحذف الدفعات المؤرشفة.')){localStorage.setItem('poultryCard',JSON.stringify(fresh()));location.reload();}}
 ['start','batch','date','feedIn','feedOut','slaughter','market'].forEach(k=>$(k).value=data[k]??'');
 render();summary();
 </script>
