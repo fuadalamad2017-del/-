@@ -1,1 +1,13 @@
-<?xml version="1.0" encoding="UTF-8"?><widget id="com.fuad.poultrycard" version="1.0.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0"><name>عالم الدواجن</name><description>الكرت الإلكتروني لإدارة الدواجن</description><content src="index.html"/><access origin="*"/><preference name="AndroidXEnabled" value="true"/><preference name="Orientation" value="portrait"/></widget>
+<?xml version="1.0" encoding="UTF-8"?>
+<widget id="com.fuad.poultrycard.app" version="1.1.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
+  <name>عالم الدواجن</name>
+  <description>الكرت الإلكتروني لإدارة ومتابعة دفعات الدواجن</description>
+  <content src="index.html"/>
+  <access origin="*"/>
+  <allow-intent href="http://*/*"/>
+  <allow-intent href="https://*/*"/>
+  <preference name="AndroidXEnabled" value="true"/>
+  <preference name="Orientation" value="portrait"/>
+  <preference name="DisallowOverscroll" value="true"/>
+  <preference name="BackupWebStorage" value="local"/>
+</widget>
