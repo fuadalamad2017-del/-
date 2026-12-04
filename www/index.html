@@ -40,6 +40,7 @@ button.secondary{background:#e5eee6;color:#19462a}button.danger{background:#9b2c
 @media(min-width:600px){.days{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media print{header{background:#fff;color:#000}button,.saved{display:none}.card{box-shadow:none;break-inside:avoid}body{background:white}}
 #printReport{display:none}@media print{@page{size:A4;margin:12mm}body>header,body>main{display:none!important}#printReport{display:block!important;direction:rtl;font-family:Tahoma,Arial,sans-serif;color:#111}#printReport h1{text-align:center;color:#14532d}#printReport table{width:100%;border-collapse:collapse;margin:8px 0}#printReport th,#printReport td{border:1px solid #888;padding:5px;text-align:center}#printReport th{background:#eaf3eb}#printReport .daily{font-size:9px}#printReport .daily thead{display:table-header-group}}</style>
+<script src="cordova.js"></script>
 </head>
 <body>
 <header><main style="padding:0;margin:auto"><h1>🐔 عالم الدواجن</h1><p>الكرت الإلكتروني لمتابعة وتصفية دفعة الدواجن — 12 أسبوعًا</p></main></header>
@@ -120,11 +121,9 @@ function printReport(){
  const report=document.getElementById('printReport');
  const printable='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Tahoma,Arial,sans-serif;color:#111;direction:rtl;padding:12px}h1{text-align:center;color:#14532d;font-size:20px}h2{font-size:16px;color:#14532d;margin:14px 0 6px}p{font-size:12px}table{width:100%;border-collapse:collapse;margin:8px 0;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #888;padding:5px;text-align:center;font-size:11px}th{background:#eaf3eb}.daily th,.daily td{font-size:9px}@page{size:A4;margin:12mm}</style></head><body>'+report.innerHTML+'</body></html>';
  if(window.cordova && window.cordova.plugins && window.cordova.plugins.printer){
-   window.cordova.plugins.printer.print(printable,{name:'تقرير عالم الدواجن'});
- } else if(window.print){
-   window.print();
+   window.cordova.plugins.printer.print(printable,{name:'تقرير عالم الدواجن'},function(){ });
  } else {
-   alert('ميزة الطباعة غير متاحة في هذا المتصفح. افتح التطبيق بعد تثبيت النسخة المحدثة.');
+   alert('لم يتم تحميل خدمة الطباعة داخل التطبيق. أغلق التطبيق وافتحه مجددًا، وإذا استمرت المشكلة فهذه النسخة تحتاج تحديثًا.');
  }
 }
 function emailBackup(){
