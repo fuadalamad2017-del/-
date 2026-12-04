@@ -88,7 +88,7 @@ button.secondary{background:#e5eee6;color:#19462a}button.danger{background:#9b2c
 <button onclick="finishBatch()">إنهاء الدفعة وأرشفتها</button>
 <button class="secondary" onclick="showArchive()">عرض الدفعات السابقة</button>
 <button onclick="exportData()">تنزيل سجل CSV</button><button class="secondary" onclick="printReport()">طباعة ملخص الدفعة PDF</button><button onclick="emailBackup()">نسخة احتياطية إلى البريد</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">استعادة نسخة احتياطية</button><input id="restoreFile" type="file" accept="application/json" style="display:none" onchange="restoreBackup(event)">
-<button class="secondary" onclick="window.print()">طباعة التقرير</button>
+<button class="secondary" onclick="printReport()">طباعة التقرير الكامل</button>
 <button class="danger" onclick="resetData()">مسح بيانات الدفعة الحالية</button>
 </div>
 <div id="archiveView" class="note" style="display:none"></div><p class="note">تُحفظ البيانات تلقائيًا داخل المتصفح على هذا الجهاز. احتفظ بنسخة CSV احتياطية عند الحاجة، ولا تمسح بيانات المتصفح قبل أخذ نسخة.</p>
@@ -117,7 +117,15 @@ function printReport(){
  const m=sum(data.weeks.flatMap(w=>w.mort)),f=sum(data.weeks.flatMap(w=>w.feed)),g=num(data.gifts),out=num(data.slaughter)+num(data.market)+g,rem=num(data.start)-m-out,rf=num(data.feedIn)-f-num(data.feedOut),e=escapeHtml;
  let rows=data.weeks.flatMap((w,wi)=>dayNames.map((d,di)=>'<tr><td>الأسبوع '+weekNames[wi]+'</td><td>'+d+'</td><td>'+(wi*7+di+1)+' يوم</td><td>'+e(w.mort[di]||'0')+'</td><td>'+e(w.feed[di]||'0')+'</td></tr>')).join('');
  document.getElementById('printReport').innerHTML='<h1>تقرير ملخص دفعة الدواجن</h1><p>عالم الدواجن — الكرت الإلكتروني</p><table><tr><th>المزرعة</th><td>'+e(data.farm||'—')+'</td><th>المربي</th><td>'+e(data.breeder||'—')+'</td></tr><tr><th>الدفعة</th><td>'+e(data.batch||'—')+'</td><th>تاريخ البداية</th><td>'+e(data.date||'—')+'</td></tr><tr><th>عدد البداية</th><td>'+num(data.start)+'</td><th>المدة</th><td>12 أسبوعًا</td></tr></table><h2>ملخص الحركة</h2><table><tr><th>الوفيات</th><td>'+m+'</td><th>العلف المستهلك</th><td>'+f+'</td></tr><tr><th>العلف الوارد</th><td>'+num(data.feedIn)+'</td><th>العلف المنقول</th><td>'+num(data.feedOut)+'</td></tr><tr><th>الذبح</th><td>'+num(data.slaughter)+'</td><th>التسويق</th><td>'+num(data.market)+'</td></tr><tr><th>صدقة/هدية</th><td>'+g+'</td><th>إجمالي الخارج</th><td>'+out+'</td></tr><tr><th>الدجاج الباقي</th><td>'+rem+'</td><th>العلف الباقي</th><td>'+rf+'</td></tr></table><h2>السجل اليومي</h2><table class="daily"><thead><tr><th>الأسبوع</th><th>اليوم</th><th>العمر</th><th>الوفيات</th><th>العلف</th></tr></thead><tbody>'+rows+'</tbody></table>';
- window.print();
+ const report=document.getElementById('printReport');
+ const printable='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Tahoma,Arial,sans-serif;color:#111;direction:rtl;padding:12px}h1{text-align:center;color:#14532d;font-size:20px}h2{font-size:16px;color:#14532d;margin:14px 0 6px}p{font-size:12px}table{width:100%;border-collapse:collapse;margin:8px 0;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #888;padding:5px;text-align:center;font-size:11px}th{background:#eaf3eb}.daily th,.daily td{font-size:9px}@page{size:A4;margin:12mm}</style></head><body>'+report.innerHTML+'</body></html>';
+ if(window.cordova && window.cordova.plugins && window.cordova.plugins.printer){
+   window.cordova.plugins.printer.print(printable,{name:'تقرير عالم الدواجن'});
+ } else if(window.print){
+   window.print();
+ } else {
+   alert('ميزة الطباعة غير متاحة في هذا المتصفح. افتح التطبيق بعد تثبيت النسخة المحدثة.');
+ }
 }
 function emailBackup(){
  const file=new File([JSON.stringify({app:'عالم الدواجن',createdAt:new Date().toISOString(),current:data,archive:getArchive()},null,2)],'نسخة-احتياطية-عالم-الدواجن.json',{type:'application/json'});
