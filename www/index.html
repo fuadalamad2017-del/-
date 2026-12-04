@@ -88,8 +88,8 @@ button.secondary{background:#e5eee6;color:#19462a}button.danger{background:#9b2c
 <div class="btns">
 <button onclick="finishBatch()">إنهاء الدفعة وأرشفتها</button>
 <button class="secondary" onclick="showArchive()">عرض الدفعات السابقة</button>
-<button onclick="exportData()">تنزيل سجل CSV</button><button class="secondary" onclick="printReport()">طباعة ملخص الدفعة PDF</button><button onclick="emailBackup()">نسخة احتياطية إلى البريد</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">استعادة نسخة احتياطية</button><input id="restoreFile" type="file" accept="application/json" style="display:none" onchange="restoreBackup(event)">
-<button class="secondary" onclick="printReport()">طباعة التقرير الكامل</button>
+<button onclick="exportData()">تنزيل سجل CSV</button><button class="secondary" onclick="printReport('summary')">طباعة ملخص الدفعة PDF</button><button onclick="emailBackup()">نسخة احتياطية إلى البريد</button><button class="secondary" onclick="document.getElementById('restoreFile').click()">استعادة نسخة احتياطية</button><input id="restoreFile" type="file" accept="application/json" style="display:none" onchange="restoreBackup(event)">
+<button class="secondary" onclick="printReport('full')">طباعة التقرير الكامل</button>
 <button class="danger" onclick="resetData()">مسح بيانات الدفعة الحالية</button>
 </div>
 <div id="archiveView" class="note" style="display:none"></div><p class="note">تُحفظ البيانات تلقائيًا داخل المتصفح على هذا الجهاز. احتفظ بنسخة CSV احتياطية عند الحاجة، ولا تمسح بيانات المتصفح قبل أخذ نسخة.</p>
@@ -114,14 +114,63 @@ function summary(){let m=sum(data.weeks.flatMap(w=>w.mort)),f=sum(data.weeks.fla
 $('week').addEventListener('change',render);
 function exportData(){let rows=[['الأسبوع','اليوم','الوفيات (حبة)','العلف المستهلك'],...data.weeks.flatMap((w,i)=>dayNames.map((d,j)=>[weekNames[i],d,w.mort[j],w.feed[j]])),[],['اسم المزرعة',data.farm],['اسم المربي',data.breeder],['اسم الدفعة',data.batch],['عدد الدجاج عند البداية',data.start],['العلف الوارد',data.feedIn],['العلف المنقول',data.feedOut],['مجموع الذبح',data.slaughter],['مجموع التسويق',data.market],['الدجاج الخارج صدقة أو هدية',data.gifts]];let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='سجل-عالم-الدواجن.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 
-function printReport(){
- const m=sum(data.weeks.flatMap(w=>w.mort)),f=sum(data.weeks.flatMap(w=>w.feed)),g=num(data.gifts),out=num(data.slaughter)+num(data.market)+g,rem=num(data.start)-m-out,rf=num(data.feedIn)-f-num(data.feedOut),e=escapeHtml;
- let rows=data.weeks.flatMap((w,wi)=>dayNames.map((d,di)=>'<tr><td>الأسبوع '+weekNames[wi]+'</td><td>'+d+'</td><td>'+(wi*7+di+1)+' يوم</td><td>'+e(w.mort[di]||'0')+'</td><td>'+e(w.feed[di]||'0')+'</td></tr>')).join('');
- document.getElementById('printReport').innerHTML='<h1>تقرير ملخص دفعة الدواجن</h1><p>عالم الدواجن — الكرت الإلكتروني</p><table><tr><th>المزرعة</th><td>'+e(data.farm||'—')+'</td><th>المربي</th><td>'+e(data.breeder||'—')+'</td></tr><tr><th>الدفعة</th><td>'+e(data.batch||'—')+'</td><th>تاريخ البداية</th><td>'+e(data.date||'—')+'</td></tr><tr><th>عدد البداية</th><td>'+num(data.start)+'</td><th>المدة</th><td>12 أسبوعًا</td></tr></table><h2>ملخص الحركة</h2><table><tr><th>الوفيات</th><td>'+m+'</td><th>العلف المستهلك</th><td>'+f+'</td></tr><tr><th>العلف الوارد</th><td>'+num(data.feedIn)+'</td><th>العلف المنقول</th><td>'+num(data.feedOut)+'</td></tr><tr><th>الذبح</th><td>'+num(data.slaughter)+'</td><th>التسويق</th><td>'+num(data.market)+'</td></tr><tr><th>صدقة/هدية</th><td>'+g+'</td><th>إجمالي الخارج</th><td>'+out+'</td></tr><tr><th>الدجاج الباقي</th><td>'+rem+'</td><th>العلف الباقي</th><td>'+rf+'</td></tr></table><h2>السجل اليومي</h2><table class="daily"><thead><tr><th>الأسبوع</th><th>اليوم</th><th>العمر</th><th>الوفيات</th><th>العلف</th></tr></thead><tbody>'+rows+'</tbody></table>';
+function printReport(mode='full'){
+ const weeks=data.weeks||[], dayRows=[];
+ weeks.forEach((w,wi)=>dayNames.forEach((d,di)=>{
+   const mort=String(w.mort?.[di]??''), feed=String(w.feed?.[di]??'');
+   if(mort.trim()!==''||feed.trim()!=='') dayRows.push({week:weekNames[wi],day:d,age:wi*7+di+1,mort,feed});
+ }));
+ const duration=dayRows.length;
+ const m=sum(weeks.flatMap(w=>w.mort||[])), f=sum(weeks.flatMap(w=>w.feed||[]));
+ const g=num(data.gifts), out=num(data.slaughter)+num(data.market)+g;
+ const rem=num(data.start)-m-out, rf=num(data.feedIn)-f-num(data.feedOut);
+ const esc=escapeHtml, has=v=>String(v??'').trim()!=='';
+ const cell=(label,value)=>'<tr><th>'+label+'</th><td>'+esc(value)+'</td></tr>';
+ const meta=[];
+ if(has(data.farm))meta.push(['المزرعة',data.farm]);
+ if(has(data.batch))meta.push(['الدفعة',data.batch]);
+ if(has(data.breeder))meta.push(['المربي',data.breeder]);
+ if(has(data.date))meta.push(['تاريخ البداية',data.date]);
+ if(has(data.start))meta.push(['عدد الكتاكيت',num(data.start)]);
+ if(duration>0)meta.push(['المدة',duration+' يوم']);
+ let html='<h1>تقرير '+(mode==='summary'?'ملخص':'كامل')+' دفعة الدواجن</h1><p>عالم الدواجن — الكرت الإلكتروني</p>';
+ if(meta.length){
+   html+='<table><tbody>';
+   for(let i=0;i<meta.length;i+=2){
+     html+='<tr>';
+     for(let j=i;j<Math.min(i+2,meta.length);j++)html+='<th>'+meta[j][0]+'</th><td>'+esc(meta[j][1])+'</td>';
+     if(i+1>=meta.length)html+='<th></th><td></td>';
+     html+='</tr>';
+   }
+   html+='</tbody></table>';
+ }
+ html+='<h2>ملخص الحركة</h2><table><tbody>';
+ if(dayRows.some(r=>has(r.mort)))html+=cell('الوفيات',m);
+ if(has(data.slaughter))html+=cell('الذبح',num(data.slaughter));
+ if(has(data.market))html+=cell('التسويق',num(data.market));
+ if(has(data.gifts))html+=cell('صدقة / هدية',g);
+ if(has(data.start))html+=cell('الدجاج الباقي',rem);
+ if(dayRows.some(r=>has(r.feed)))html+=cell('العلف المستهلك',f);
+ html+='</tbody></table>';
+ const feedEntered=has(data.feedIn)||has(data.feedOut)||dayRows.some(r=>has(r.feed));
+ if(feedEntered){
+   html+='<h2>حركة العلف</h2><table><tbody>';
+   if(has(data.feedIn))html+=cell('العلف الوارد',num(data.feedIn));
+   if(has(data.feedOut))html+=cell('العلف المنقول',num(data.feedOut));
+   html+=cell('العلف الباقي',rf);
+   html+='</tbody></table>';
+ }
+ if(mode!=='summary'&&dayRows.length){
+   const showMort=dayRows.some(r=>has(r.mort)), showFeed=dayRows.some(r=>has(r.feed));
+   html+='<h2>السجل اليومي — الأيام المسجلة فقط</h2><table class="daily"><thead><tr><th>الأسبوع</th><th>اليوم</th><th>العمر</th>'+(showMort?'<th>الوفيات</th>':'')+(showFeed?'<th>العلف المستهلك</th>':'')+'</tr></thead><tbody>';
+   dayRows.forEach(r=>{html+='<tr><td>'+r.week+'</td><td>'+r.day+'</td><td>'+r.age+' يوم</td>'+(showMort?'<td>'+(has(r.mort)?esc(r.mort):'—')+'</td>':'')+(showFeed?'<td>'+(has(r.feed)?esc(r.feed):'—')+'</td>':'')+'</tr>';});
+   html+='</tbody></table>';
+ }
  const report=document.getElementById('printReport');
- const printable='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Tahoma,Arial,sans-serif;color:#111;direction:rtl;padding:12px}h1{text-align:center;color:#14532d;font-size:20px}h2{font-size:16px;color:#14532d;margin:14px 0 6px}p{font-size:12px}table{width:100%;border-collapse:collapse;margin:8px 0;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #888;padding:5px;text-align:center;font-size:11px}th{background:#eaf3eb}.daily th,.daily td{font-size:9px}@page{size:A4;margin:12mm}</style></head><body>'+report.innerHTML+'</body></html>';
+ report.innerHTML=html;
+ const printable='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Tahoma,Arial,sans-serif;color:#111;direction:rtl;padding:12px}h1{text-align:center;color:#14532d;font-size:20px}h2{font-size:16px;color:#14532d;margin:14px 0 6px}p{font-size:12px}table{width:100%;border-collapse:collapse;margin:8px 0;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #888;padding:6px;text-align:center;font-size:11px}th{background:#eaf3eb}.daily th,.daily td{font-size:10px}@page{size:A4;margin:12mm}</style></head><body>'+report.innerHTML+'</body></html>';
  if(window.cordova && window.cordova.plugins && window.cordova.plugins.printer){
-   window.cordova.plugins.printer.print(printable,{name:'تقرير عالم الدواجن'},function(){ });
+   window.cordova.plugins.printer.print(printable,{name:'تقرير عالم الدواجن'},function(){});
  } else {
    alert('لم يتم تحميل خدمة الطباعة داخل التطبيق. أغلق التطبيق وافتحه مجددًا، وإذا استمرت المشكلة فهذه النسخة تحتاج تحديثًا.');
  }
