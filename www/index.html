@@ -43,7 +43,7 @@ button.secondary{background:#e5eee6;color:#19462a}button.danger{background:#9b2c
 <script src="cordova.js"></script>
 </head>
 <body>
-<header><main style="padding:0;margin:auto"><h1>🐔 عالم الدواجن</h1><p>الكرت الإلكتروني لمتابعة وتصفية دفعة الدواجن — 12 أسبوعًا</p></main></header>
+<header><main style="padding:0;margin:auto"><h1>🐔 عالم الدواجن</h1><p>الكرت الإلكتروني لمتابعة وتصفية دفعة الدواجن — 12 أسبوعًا</p><p style="margin-top:8px;font-size:11px;opacity:.95">هذا البرنامج تم بناءه وتطويره من قبل المهندس / فؤاد العماد.</p></main></header>
 <main>
 <section class="card">
 <h2>بيانات الدفعة</h2>
@@ -168,7 +168,7 @@ function printReport(mode='full'){
  }
  const report=document.getElementById('printReport');
  report.innerHTML=html;
- const printable='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Tahoma,Arial,sans-serif;color:#111;direction:rtl;padding:12px}h1{text-align:center;color:#14532d;font-size:20px}h2{font-size:16px;color:#14532d;margin:14px 0 6px}p{font-size:12px}table{width:100%;border-collapse:collapse;margin:8px 0;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #888;padding:6px;text-align:center;font-size:11px}th{background:#eaf3eb}.daily th,.daily td{font-size:10px}@page{size:A4;margin:12mm}</style></head><body>'+report.innerHTML+'</body></html>';
+ const printable='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Tahoma,Arial,sans-serif;color:#111;direction:rtl;padding:12px;position:relative;min-height:260mm;padding-bottom:22mm}h1{text-align:center;color:#14532d;font-size:20px}h2{font-size:16px;color:#14532d;margin:14px 0 6px}p{font-size:12px}table{width:100%;border-collapse:collapse;margin:8px 0;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #888;padding:6px;text-align:center;font-size:11px}th{background:#eaf3eb}.daily th,.daily td{font-size:10px}.report-footer{position:fixed;bottom:0;left:0;right:0;border-top:1px solid #aaa;padding:5px 0 0;text-align:center;font-size:8px;line-height:1.6;color:#555}@page{size:A4;margin:12mm}</style></head><body>'+report.innerHTML+'<footer class="report-footer"><div>المطور: المهندس / فؤاد العماد</div><div>ملاحظة: الأرقام والقيم تُحسب آليًا، ولا تحتاج إلى المراجعة يدويًا.</div></footer></body></html>';
  if(window.cordova && window.cordova.plugins && window.cordova.plugins.printer){
    window.cordova.plugins.printer.print(printable,{name:'تقرير عالم الدواجن'},function(){});
  } else {
