@@ -111,7 +111,15 @@ button.danger{background:#fff0ef;color:#a12d2d;box-shadow:none;border:1px solid 
 <section class="card">
 <h2>حركة العلف والطيور</h2>
 <div class="grid">
-<div><label>إجمالي العلف الوارد</label><input id="feedIn" type="number" min="0" step="any"></div>
+<div style="grid-column:1/-1"><label>العلف الوارد حسب الحملات</label>
+<div class="fields" style="grid-template-columns:1fr 1fr">
+<div class="field"><label>اختر الحملة</label><select id="feedCampaign"><option value="1">الحملة الأولى</option><option value="2">الحملة الثانية</option><option value="3">الحملة الثالثة</option><option value="4">الحملة الرابعة</option></select></div>
+<div class="field"><label>كمية العلف</label><input id="feedAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="أدخل الكمية"></div>
+</div>
+<button type="button" class="secondary" onclick="addFeedCampaign()" style="width:100%;margin-top:9px">＋ إضافة كمية للحملة</button>
+<div id="feedCampaignList" style="margin-top:10px"></div>
+<div class="totalbox" style="margin-top:9px"><small>إجمالي العلف الوارد</small><b id="feedInTotal">0</b></div>
+</div>
 <div><label>إجمالي العلف المنقول</label><input id="feedOut" type="number" min="0" step="any"></div>
 <div><label>مجموع الذبح (حبة)</label><input id="slaughter" type="number" min="0" step="1"></div>
 <div><label>مجموع التسويق (حبة)</label><input id="market" type="number" min="0" step="1"></div><div><label>الدجاج الخارج صدقة أو هدية (حبة)</label><input id="gifts" type="number" min="0" step="1" placeholder="0"></div>
@@ -145,20 +153,36 @@ button.danger{background:#fff0ef;color:#a12d2d;box-shadow:none;border:1px solid 
 const weekNames=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر','الحادي عشر','الثاني عشر'];
 const dayNames=['اليوم الأول','اليوم الثاني','اليوم الثالث','اليوم الرابع','اليوم الخامس','اليوم السادس','اليوم السابع'];
 const blank=()=>({mort:Array(7).fill(''),feed:Array(7).fill('')});
-const fresh=()=>({farm:'',breeder:'',start:5000,batch:'',date:'',feedIn:'',feedOut:'',slaughter:'',market:'',gifts:'',weeks:Array.from({length:12},blank)});
+const fresh=()=>({farm:'',breeder:'',start:5000,batch:'',date:'',feedReceipts:[],feedOut:'',slaughter:'',market:'',gifts:'',weeks:Array.from({length:12},blank)});
 let data;try{data=JSON.parse(localStorage.getItem('poultryCard')||'null')}catch(e){data=null}
 if(!data)data=fresh();
 if(!Array.isArray(data.weeks)||data.weeks.length!==12)data.weeks=Array.from({length:12},(_,i)=>data.weeks?.[i]||blank());
+if(!Array.isArray(data.feedReceipts)){data.feedReceipts=[];if(num(data.feedIn)>0)data.feedReceipts.push({campaign:'1',amount:String(data.feedIn)});delete data.feedIn;}
 data.weeks.forEach(w=>{if(!Array.isArray(w.mort))w.mort=Array(7).fill('');if(!Array.isArray(w.feed))w.feed=Array(7).fill('')});
 const $=id=>document.getElementById(id), num=v=>Number(v)||0, sum=a=>a.reduce((s,x)=>s+num(x),0);
+const totalFeedIn=()=>sum((data.feedReceipts||[]).map(x=>x.amount));
 $('week').innerHTML=weekNames.map((w,i)=>`<option value="${i}">الأسبوع ${w}</option>`).join('');
-function save(){['farm','breeder','start','batch','date','feedIn','feedOut','slaughter','market','gifts'].forEach(k=>data[k]=$(k).value);localStorage.setItem('poultryCard',JSON.stringify(data));summary();$('saved').textContent='✓ تم الحفظ تلقائيًا';}
+function save(){['farm','breeder','start','batch','date','feedOut','slaughter','market','gifts'].forEach(k=>data[k]=$(k).value);localStorage.setItem('poultryCard',JSON.stringify(data));summary();$('saved').textContent='✓ تم الحفظ تلقائيًا';}
 function render(){let wi=+$('week').value,w=data.weeks[wi];$('days').innerHTML=dayNames.map((d,i)=>`<div class="day"><div class="dayhead">${d} — العمر: ${wi*7+i+1} يوم</div><div class="fields"><div class="field"><label>الوفيات (حبة)</label><input type="number" min="0" step="1" inputmode="numeric" aria-label="وفيات ${d}" value="${w.mort[i]??''}" data-k="mort" data-i="${i}"></div><div class="field"><label>العلف المستهلك</label><input type="number" min="0" step="any" inputmode="decimal" aria-label="علف ${d}" value="${w.feed[i]??''}" data-k="feed" data-i="${i}"></div></div></div>`).join('');document.querySelectorAll('#days input').forEach(el=>el.addEventListener('input',e=>{let x=e.target;data.weeks[wi][x.dataset.k][+x.dataset.i]=x.value;save();weekTotals();}));weekTotals();}
 function weekTotals(){let w=data.weeks[+$('week').value];$('mortTotal').textContent=sum(w.mort);$('feedTotal').textContent=sum(w.feed);}
-function summary(){let m=sum(data.weeks.flatMap(w=>w.mort)),f=sum(data.weeks.flatMap(w=>w.feed)),age=data.weeks.reduce((a,w)=>a+w.mort.filter(x=>x!=='').length,0),out=num(data.slaughter)+num(data.market)+num(data.gifts);$('allMort').textContent=m;$('allFeed').textContent=f;$('age').textContent=age;$('outBirds').textContent=out;$('giftTotal').textContent=num(data.gifts);$('remaining').textContent=num(data.start)-m-out;$('remainingFeed').textContent=num(data.feedIn)-f-num(data.feedOut);}
-['farm','breeder','start','batch','date','feedIn','feedOut','slaughter','market','gifts'].forEach(k=>$(k).addEventListener('input',save));
+function renderFeedCampaigns(){
+ const list=$('feedCampaignList');if(!list)return;
+ const rows=data.feedReceipts||[];
+ list.innerHTML=rows.length?rows.map((x,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;margin:6px 0;border:1px solid #e3ebe3;border-radius:11px;background:#fbfdfb"><span style="font-size:12px;font-weight:700;color:#24543a">الحملة '+['الأولى','الثانية','الثالثة','الرابعة'][Number(x.campaign)-1]+'</span><b style="font-size:13px">'+escapeHtml(x.amount)+'</b><button type="button" class="danger" onclick="removeFeedCampaign('+i+')" style="padding:6px 10px;font-size:11px">حذف</button></div>').join(''):'<p class="note">لم تتم إضافة حملات علف بعد.</p>';
+ $('feedInTotal').textContent=totalFeedIn();
+}
+function addFeedCampaign(){
+ const campaign=$('feedCampaign').value,amount=$('feedAmount').value;
+ if(amount===''||num(amount)<=0){alert('أدخل كمية العلف أولاً.');return;}
+ data.feedReceipts=data.feedReceipts||[];data.feedReceipts.push({campaign,amount});
+ $('feedAmount').value='';renderFeedCampaigns();save();
+}
+function removeFeedCampaign(i){if(!confirm('هل تريد حذف كمية العلف هذه؟'))return;data.feedReceipts.splice(i,1);renderFeedCampaigns();save();}
+
+function summary(){if($('feedInTotal'))$('feedInTotal').textContent=totalFeedIn();let m=sum(data.weeks.flatMap(w=>w.mort)),f=sum(data.weeks.flatMap(w=>w.feed)),age=data.weeks.reduce((a,w)=>a+w.mort.filter(x=>x!=='').length,0),out=num(data.slaughter)+num(data.market)+num(data.gifts);$('allMort').textContent=m;$('allFeed').textContent=f;$('age').textContent=age;$('outBirds').textContent=out;$('giftTotal').textContent=num(data.gifts);$('remaining').textContent=num(data.start)-m-out;$('remainingFeed').textContent=totalFeedIn()-f-num(data.feedOut);}
+['farm','breeder','start','batch','date','feedOut','slaughter','market','gifts'].forEach(k=>$(k).addEventListener('input',save));
 $('week').addEventListener('change',render);
-function exportData(){let rows=[['الأسبوع','اليوم','الوفيات (حبة)','العلف المستهلك'],...data.weeks.flatMap((w,i)=>dayNames.map((d,j)=>[weekNames[i],d,w.mort[j],w.feed[j]])),[],['اسم المزرعة',data.farm],['اسم المربي',data.breeder],['اسم الدفعة',data.batch],['عدد الدجاج عند البداية',data.start],['العلف الوارد',data.feedIn],['العلف المنقول',data.feedOut],['مجموع الذبح',data.slaughter],['مجموع التسويق',data.market],['الدجاج الخارج صدقة أو هدية',data.gifts]];let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='سجل-عالم-الدواجن.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+function exportData(){let rows=[['الأسبوع','اليوم','الوفيات (حبة)','العلف المستهلك'],...data.weeks.flatMap((w,i)=>dayNames.map((d,j)=>[weekNames[i],d,w.mort[j],w.feed[j]])),[],['اسم المزرعة',data.farm],['اسم المربي',data.breeder],['اسم الدفعة',data.batch],['عدد الدجاج عند البداية',data.start],['الحملة','كمية العلف'],...(data.feedReceipts||[]).map(x=>['الحملة '+x.campaign,x.amount]),['إجمالي العلف الوارد',totalFeedIn()],['العلف المنقول',data.feedOut],['مجموع الذبح',data.slaughter],['مجموع التسويق',data.market],['الدجاج الخارج صدقة أو هدية',data.gifts]];let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='سجل-عالم-الدواجن.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 
 function printReport(mode='full'){
  const weeks=data.weeks||[], dayRows=[];
@@ -200,7 +224,7 @@ function printReport(mode='full'){
  const feedEntered=has(data.feedIn)||has(data.feedOut)||dayRows.some(r=>has(r.feed));
  if(feedEntered){
    html+='<h2>حركة العلف</h2><table><tbody>';
-   if(has(data.feedIn))html+=cell('العلف الوارد',num(data.feedIn));
+   if(totalFeedIn()>0)html+=cell('العلف الوارد',totalFeedIn());
    if(dayRows.some(r=>has(r.feed)))html+=cell('العلف المستهلك',f);
    if(has(data.feedOut))html+=cell('العلف المنقول',num(data.feedOut));
    html+=cell('العلف الباقي',rf);
@@ -239,7 +263,7 @@ function showArchive(){let box=$('archiveView'),a=getArchive();box.style.display
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function resetData(){if(confirm('هل أنت متأكد؟ سيتم مسح بيانات الدفعة الحالية فقط، ولن تُحذف الدفعات المؤرشفة.')){localStorage.setItem('poultryCard',JSON.stringify(fresh()));location.reload();}}
 ['farm','breeder','start','batch','date','feedIn','feedOut','slaughter','market','gifts'].forEach(k=>$(k).value=data[k]??'');
-render();summary();
+render();renderFeedCampaigns();renderFeedCampaigns();summary();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
