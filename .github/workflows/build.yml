@@ -20,7 +20,7 @@ jobs:
           node - <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('www/index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+          const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)].map(m => m[1]).filter(s => s.trim());
           for (const script of scripts) new Function(script);
           JSON.parse(fs.readFileSync('www/manifest.webmanifest', 'utf8'));
           for (const token of ['الحملة الثامنة', 'مقرر استهلاك العلف خلال 24 ساعة', 'تم تطوير هذا البرنامج بواسطة فؤاد العماد']) {
