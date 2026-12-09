@@ -129,8 +129,16 @@ button.danger{background:#fff0ef;color:#a12d2d;box-shadow:none;border:1px solid 
 <p class="note">تُجمع كميات العلف اليومية والوارد والمنقول تلقائيًا في ملخص الدورة.</p>
 </section>
 <section class="card tab-panel" id="marketingPanel" hidden>
-<h2>بيانات التسويق</h2>
-<p class="note">ثماني حملات مستقلة. أدخل التاريخ وعدد الدجاج والوزن الإجمالي وسعر الكيلو، وستُحسب قيمة البيع تلقائيًا.</p>
+<h2>إضافة حملة تسويق</h2>
+<p class="note">اختر تاريخ التسويق، وحدد الحملة، ثم أدخل عدد الدجاج والوزن وسعر الكيلو واضغط إضافة. ستظهر كل عملية في سجل مستقل مثل سجل حملات العلف.</p>
+<div class="grid" style="grid-template-columns:1fr 1fr">
+<div><label>تاريخ التسويق</label><input id="marketDate" type="date"></div>
+<div><label>رقم الحملة</label><select id="marketCampaign"><option value="1">الحملة الأولى</option><option value="2">الحملة الثانية</option><option value="3">الحملة الثالثة</option><option value="4">الحملة الرابعة</option><option value="5">الحملة الخامسة</option><option value="6">الحملة السادسة</option><option value="7">الحملة السابعة</option><option value="8">الحملة الثامنة</option></select></div>
+<div><label>عدد الدجاج (حبة)</label><input id="marketCount" type="number" min="0" step="1" inputmode="numeric" placeholder="أدخل العدد"></div>
+<div><label>الوزن الإجمالي (كجم)</label><input id="marketWeight" type="number" min="0" step="0.01" inputmode="decimal" placeholder="أدخل الوزن"></div>
+<div style="grid-column:1/-1"><label>سعر الكيلو</label><input id="marketPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="أدخل سعر الكيلو"></div>
+</div>
+<button type="button" class="secondary" onclick="addMarketCampaign()" style="width:100%;margin-top:10px">＋ إضافة حملة تسويق</button>
 <div id="marketCampaignList" style="margin-top:10px"></div>
 <div class="totalbox" style="margin-top:9px"><small>إجمالي الدجاج المسوّق</small><b id="marketTotal">0</b></div>
 <div class="totalbox" style="margin-top:9px"><small>إجمالي وزن التسويق</small><b id="marketWeightTotal">0</b></div>
@@ -195,9 +203,12 @@ if(!data.marketingCampaigns){
 }
 delete data.marketSales;delete data.market;
 const campaignLabels=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة'];
-const totalMarket=()=>Object.values(data.marketingCampaigns||{}).reduce((s,x)=>s+(Number(x.count)||0),0);
-const totalMarketWeight=()=>Object.values(data.marketingCampaigns||{}).reduce((s,x)=>s+(Number(x.weight)||0),0);
-const totalMarketRevenue=()=>Object.values(data.marketingCampaigns||{}).reduce((s,x)=>s+(Number(x.weight)||0)*(Number(x.price)||0),0);
+if(!Array.isArray(data.marketingEntries)){
+ data.marketingEntries=Object.entries(data.marketingCampaigns||{}).map(([campaign,x])=>({campaign,date:x.date||'',count:x.count||0,weight:x.weight||0,price:x.price||0})).filter(x=>Number(x.count)||Number(x.weight)||Number(x.price)||x.date);
+}
+const totalMarket=()=>sum((data.marketingEntries||[]).map(x=>x.count));
+const totalMarketWeight=()=>sum((data.marketingEntries||[]).map(x=>x.weight));
+const totalMarketRevenue=()=>(data.marketingEntries||[]).reduce((s,x)=>s+(Number(x.weight)||0)*(Number(x.price)||0),0);
 const totalFeedIn=()=>sum((data.feedReceipts||[]).map(x=>x.amount));
 $('week').innerHTML=weekNames.map((w,i)=>`<option value="${i}">الأسبوع ${w}</option>`).join('');
 function save(){['farm','breeder','start','batch','date','feedOut','slaughter','gifts'].forEach(k=>data[k]=$(k).value);localStorage.setItem('poultryCard',JSON.stringify(data));summary();$('saved').textContent='✓ تم الحفظ تلقائيًا';}
@@ -205,30 +216,26 @@ function render(){let wi=+$('week').value,w=data.weeks[wi];$('days').innerHTML=d
 function weekTotals(){let w=data.weeks[+$('week').value];$('mortTotal').textContent=sum(w.mort);$('feedTotal').textContent=sum(w.feed);}
 function renderMarketCampaigns(){
  const list=$('marketCampaignList');if(!list)return;
- list.innerHTML=Array.from({length:8},(_,i)=>{
-  const k=String(i+1),r=data.marketingCampaigns[k]||{count:0,weight:0,price:0,date:''},revenue=(Number(r.weight)||0)*(Number(r.price)||0);
-  return '<article class="campaign-row"><h3>الحملة '+campaignLabels[i]+'</h3><div class="campaign-fields">'+
-  '<label>تاريخ التسويق<input type="date" data-campaign="'+k+'" data-field="date" value="'+escapeHtml(r.date||'')+'"></label>'+
-  '<label>عدد الدجاج<input type="number" min="0" step="1" inputmode="numeric" data-campaign="'+k+'" data-field="count" value="'+(r.count||'')+'" placeholder="0"></label>'+
-  '<label>الوزن الإجمالي (كجم)<input type="number" min="0" step="0.01" data-campaign="'+k+'" data-field="weight" value="'+(r.weight||'')+'" placeholder="0"></label>'+
-  '<label>سعر الكيلو<input type="number" min="0" step="0.01" data-campaign="'+k+'" data-field="price" value="'+(r.price||'')+'" placeholder="0"></label>'+
-  '</div><div class="campaign-value">قيمة البيع: '+revenue.toLocaleString('en-US',{maximumFractionDigits:2})+'</div></article>';
- }).join('');
- list.querySelectorAll('input').forEach(el=>el.addEventListener('input',e=>{
-  const k=e.target.dataset.campaign,f=e.target.dataset.field,v=e.target.value;
-  data.marketingCampaigns=data.marketingCampaigns||{};
-  const row={count:0,weight:0,price:0,date:'',...(data.marketingCampaigns[k]||{})};
-  row[f]=f==='date'?v:Math.max(0,Number(v)||0);
-  data.marketingCampaigns[k]=row;
-  localStorage.setItem('poultryCard',JSON.stringify(data));
-  summary();
-  const card=e.target.closest('.campaign-row');
-  const value=card.querySelector('.campaign-value');
-  value.textContent='قيمة البيع: '+((Number(row.weight)||0)*(Number(row.price)||0)).toLocaleString('en-US',{maximumFractionDigits:2});
-  $('saved').textContent='✓ تم الحفظ تلقائيًا';
- }));
+ const rows=data.marketingEntries||[];
+ list.innerHTML=rows.length?rows.map((x,i)=>{
+  const revenue=(Number(x.weight)||0)*(Number(x.price)||0);
+  return '<div class="campaign-row" style="display:flex;flex-direction:column;gap:7px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b style="color:#24543a;font-size:13px">الحملة '+campaignLabels[Number(x.campaign)-1]+'</b><b style="font-size:12px">'+escapeHtml(x.date||'بدون تاريخ')+'</b></div><div style="font-size:12px;line-height:1.9">عدد الدجاج: <b>'+escapeHtml(x.count)+'</b> حبة<br>الوزن: <b>'+escapeHtml(x.weight)+'</b> كجم<br>سعر الكيلو: <b>'+escapeHtml(x.price)+'</b><br>قيمة البيع: <b>'+revenue.toLocaleString('en-US',{maximumFractionDigits:2})+'</b></div><button type="button" class="danger" onclick="removeMarketCampaign('+i+')" style="padding:7px 10px;font-size:11px;align-self:flex-start">حذف العملية</button></div>';
+ }).join(''):'<p class="note">لم تتم إضافة حملات تسويق بعد.</p>';
  summary();
 }
+function addMarketCampaign(){
+ const date=$('marketDate').value,campaign=$('marketCampaign').value,count=$('marketCount').value,weight=$('marketWeight').value,price=$('marketPrice').value;
+ if(!date){alert('اختر تاريخ التسويق أولاً.');$('marketDate').focus();return;}
+ if(count===''||num(count)<=0){alert('أدخل عدد الدجاج أولاً.');$('marketCount').focus();return;}
+ if(weight===''||num(weight)<=0){alert('أدخل الوزن الإجمالي.');$('marketWeight').focus();return;}
+ if(price===''||num(price)<=0){alert('أدخل سعر الكيلو.');$('marketPrice').focus();return;}
+ data.marketingEntries=data.marketingEntries||[];
+ data.marketingEntries.push({campaign,date,count,weight,price});
+ ['marketCount','marketWeight','marketPrice'].forEach(id=>$(id).value='');
+ renderMarketCampaigns();save();
+}
+function removeMarketCampaign(i){if(!confirm('هل تريد حذف عملية التسويق هذه؟'))return;data.marketingEntries.splice(i,1);renderMarketCampaigns();save();}
+
 function renderFeedCampaigns(){
  const list=$('feedCampaignList');if(!list)return;
  const rows=data.feedReceipts||[];
