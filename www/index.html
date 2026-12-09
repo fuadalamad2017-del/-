@@ -231,7 +231,7 @@ function summary(){
  const remaining=Math.max(0,num(data.start)-m-out);
  $('allMort').textContent=m;$('allFeed').textContent=f;$('age').textContent=age;$('outBirds').textContent=out;$('giftTotal').textContent=num(data.gifts);$('remaining').textContent=remaining;$('remainingFeed').textContent=totalFeedIn()-f-num(data.feedOut);
  let ageDays=0;
- if(data.date){const startDate=new Date(data.date+'T00:00:00');const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());if(!isNaN(startDate.getTime()))ageDays=Math.max(1,Math.min(84,Math.floor((today-startDate)/86400000)+1));}
+ if(data.date){const startDate=new Date(data.date+'T00:00:00');const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());if(!isNaN(startDate.getTime()))ageDays=Math.max(0,Math.min(84,Math.floor((today-startDate)/86400000)+1));}
  const allowance=(remaining/1000)*3.5*ageDays/50;
  if($('dailyFeedAllowance'))$('dailyFeedAllowance').textContent=allowance.toFixed(2)+' كجم';
  if($('dailyFeedAge'))$('dailyFeedAge').textContent='العمر اليومي: '+ageDays+' يوم · مقرر 24 ساعة';
