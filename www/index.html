@@ -128,7 +128,7 @@ button.danger{background:#fff0ef;color:#a12d2d;box-shadow:none;border:1px solid 
 <div class="totalbox" style="margin-top:9px"><small>إجمالي الدجاج المسوّق</small><b id="marketTotal">0</b></div>
 <div class="totalbox" style="margin-top:9px"><small>إجمالي وزن التسويق</small><b id="marketWeightTotal">0</b></div>
 <div class="totalbox" style="margin-top:9px"><small>إجمالي قيمة البيع</small><b id="marketRevenueTotal">0</b></div>
-</div>div><label>الدجاج الخارج صدقة أو هدية (حبة)</label><input id="gifts" type="number" min="0" step="1" placeholder="0"></div>
+</div><div><label>الدجاج الخارج صدقة أو هدية (حبة)</label><input id="gifts" type="number" min="0" step="1" placeholder="0"></div>
 </div>
 <p class="note">أدخل إجمالي الحركة المسجلة في كرت الدفعة الأصلي.</p>
 </section>
@@ -211,7 +211,7 @@ function renderMarketCampaigns(){
 function renderFeedCampaigns(){
  const list=$('feedCampaignList');if(!list)return;
  const rows=data.feedReceipts||[];
- list.innerHTML=rows.length?rows.map((x,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;margin:6px 0;border:1px solid #e3ebe3;border-radius:11px;background:#fbfdfb"><span style="font-size:12px;font-weight:700;color:#24543a">الحملة '+['الأولى','الثانية','الثالثة','الرابعة'][Number(x.campaign)-1]+'</span><b style="font-size:13px">'+escapeHtml(x.amount)+'</b><button type="button" class="danger" onclick="removeFeedCampaign('+i+')" style="padding:6px 10px;font-size:11px">حذف</button></div>').join(''):'<p class="note">لم تتم إضافة حملات علف بعد.</p>';
+ list.innerHTML=rows.length?rows.map((x,i)=>'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 10px;margin:6px 0;border:1px solid #e3ebe3;border-radius:11px;background:#fbfdfb"><span style="font-size:12px;font-weight:700;color:#24543a">الحملة '+campaignLabels[Number(x.campaign)-1]+'</span><b style="font-size:13px">'+escapeHtml(x.amount)+'</b><button type="button" class="danger" onclick="removeFeedCampaign('+i+')" style="padding:6px 10px;font-size:11px">حذف</button></div>').join(''):'<p class="note">لم تتم إضافة حملات علف بعد.</p>';
  $('feedInTotal').textContent=totalFeedIn();
 }
 function addFeedCampaign(){
