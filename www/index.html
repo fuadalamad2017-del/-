@@ -96,7 +96,7 @@ button.danger{background:#fff0ef;color:#a12d2d;box-shadow:none;border:1px solid 
 <body>
 <header><main style="padding:0;margin:auto"><h1>🐔 عالم الدواجن</h1><p>الكرت الإلكتروني لمتابعة وتصفية دفعة الدواجن — 12 أسبوعًا</p><p style="margin-top:8px;font-size:11px;opacity:.95">مرحباً بك في عالم الدواجن — تم تطوير هذا البرنامج بواسطة فؤاد العماد.</p></main></header>
 <main>
-<nav class="main-tabs" aria-label="أقسام التطبيق"><button type="button" class="tab-button active" data-tab="chicken">🐔 بيانات الدجاج</button><button type="button" class="tab-button" data-tab="feed">🌾 بيانات العلف</button><button type="button" class="tab-button" data-tab="marketing">🛒 بيانات التسويق</button></nav>
+<nav class="main-tabs" aria-label="أقسام التطبيق"><button type="button" class="tab-button active" data-tab="home">🏠 الرئيسية</button><button type="button" class="tab-button" data-tab="chicken">🐔 بيانات الدجاج</button><button type="button" class="tab-button" data-tab="feed">🌾 بيانات العلف</button><button type="button" class="tab-button" data-tab="marketing">🛒 بيانات التسويق</button></nav>
 <section class="card tab-panel" id="chickenPanel">
 <h2>بيانات الدجاج والدفعة</h2>
 <div class="grid">
@@ -145,7 +145,7 @@ button.danger{background:#fff0ef;color:#a12d2d;box-shadow:none;border:1px solid 
 <div class="totalbox" style="margin-top:9px"><small>إجمالي قيمة البيع</small><b id="marketRevenueTotal">0</b></div>
 </section>
 
-<section class="card">
+<section class="card tab-panel" id="homePanel" hidden>
 <h2>ملخص الدورة — يُحسب تلقائيًا</h2>
 <div class="stats">
 <div class="stat"><small>مجموع الوفيات</small><b id="allMort">0</b></div>
@@ -252,7 +252,7 @@ $('week').addEventListener('change',render);
 
 function showTab(name){
  document.querySelectorAll('.tab-panel').forEach(p=>p.hidden=true);
- const map={chicken:['chickenPanel','chickenRecordPanel'],feed:['feedPanel'],marketing:['marketingPanel']};
+ const map={home:['homePanel'],chicken:['chickenPanel','chickenRecordPanel'],feed:['feedPanel'],marketing:['marketingPanel']};
  (map[name]||map.chicken).forEach(id=>$(id).hidden=false);
  document.querySelectorAll('.tab-button').forEach(btn=>btn.classList.toggle('active',btn.dataset.tab===name));
  localStorage.setItem('poultryActiveTab',name);
@@ -340,7 +340,7 @@ function showArchive(){let box=$('archiveView'),a=getArchive();box.style.display
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function resetData(){if(confirm('تحذير: سيتم مسح جميع بيانات الدفعة الحالية نهائيًا. لن تُحذف الدفعات المؤرشفة. هل تريد المتابعة؟')){localStorage.setItem('poultryCard',JSON.stringify(fresh()));location.reload();}}
 ['farm','breeder','start','batch','date','feedOut','slaughter','gifts'].forEach(k=>$(k).value=data[k]??'');
-render();renderFeedCampaigns();renderMarketCampaigns();summary();showTab(localStorage.getItem('poultryActiveTab')||'chicken');
+render();renderFeedCampaigns();renderMarketCampaigns();summary();showTab(localStorage.getItem('poultryActiveTab')||'home');
 </script>
 <script>
 if ('serviceWorker' in navigator) {
