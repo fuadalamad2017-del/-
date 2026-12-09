@@ -193,7 +193,7 @@ function printReport(mode='full'){
  const duration=dayRows.length;
  const m=sum(weeks.flatMap(w=>w.mort||[])), f=sum(weeks.flatMap(w=>w.feed||[]));
  const g=num(data.gifts), out=num(data.slaughter)+num(data.market)+g;
- const rem=num(data.start)-m-out, rf=num(data.feedIn)-f-num(data.feedOut);
+ const rem=num(data.start)-m-out, rf=totalFeedIn()-f-num(data.feedOut);
  const esc=escapeHtml, has=v=>String(v??'').trim()!=='';
  const cell=(label,value)=>'<tr><th>'+label+'</th><td>'+esc(value)+'</td></tr>';
  const meta=[];
@@ -221,7 +221,7 @@ function printReport(mode='full'){
  if(has(data.gifts))html+=cell('صدقة / هدية',g);
  if(has(data.start))html+=cell('الدجاج الباقي',rem);
  html+='</tbody></table>';
- const feedEntered=has(data.feedIn)||has(data.feedOut)||dayRows.some(r=>has(r.feed));
+ const feedEntered=totalFeedIn()>0||has(data.feedOut)||dayRows.some(r=>has(r.feed));
  if(feedEntered){
    html+='<h2>حركة العلف</h2><table><tbody>';
    if(totalFeedIn()>0)html+=cell('العلف الوارد',totalFeedIn());
@@ -262,8 +262,8 @@ localStorage.setItem('poultryBatchesArchive',JSON.stringify(archive));localStora
 function showArchive(){let box=$('archiveView'),a=getArchive();box.style.display='block';box.innerHTML='<b>سجل الدفعات السابقة ('+a.length+')</b><br>'+(a.length?a.map((x,i)=>'<div style="padding:8px;margin:6px 0;border:1px solid #d6e0d8;border-radius:8px"><b>'+(i+1)+'. '+escapeHtml(x.name)+'</b><br><small>تاريخ الأرشفة: '+new Date(x.endedAt).toLocaleString()+'</small><br>عدد البداية: '+(x.data.start||0)+' — الوفيات: '+sum(x.data.weeks.flatMap(w=>w.mort))+' — العلف: '+sum(x.data.weeks.flatMap(w=>w.feed))+'</div>').join(''):'لا توجد دفعات محفوظة بعد');}
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function resetData(){if(confirm('هل أنت متأكد؟ سيتم مسح بيانات الدفعة الحالية فقط، ولن تُحذف الدفعات المؤرشفة.')){localStorage.setItem('poultryCard',JSON.stringify(fresh()));location.reload();}}
-['farm','breeder','start','batch','date','feedIn','feedOut','slaughter','market','gifts'].forEach(k=>$(k).value=data[k]??'');
-render();renderFeedCampaigns();renderFeedCampaigns();summary();
+['farm','breeder','start','batch','date','feedOut','slaughter','market','gifts'].forEach(k=>$(k).value=data[k]??'');
+render();renderFeedCampaigns();summary();
 </script>
 <script>
 if ('serviceWorker' in navigator) {
