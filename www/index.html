@@ -234,7 +234,7 @@ function addMarketCampaign(){
  ['marketCount','marketWeight','marketPrice'].forEach(id=>$(id).value='');
  renderMarketCampaigns();save();
 }
-function removeMarketCampaign(i){if(!confirm('هل تريد حذف عملية التسويق هذه؟'))return;data.marketingEntries.splice(i,1);renderMarketCampaigns();save();}
+function removeMarketCampaign(i){if(!confirm('تحذير: سيتم حذف عنصر التسويق هذا نهائيًا من سجل الدفعة. هل أنت متأكد من الحذف؟'))return;data.marketingEntries.splice(i,1);renderMarketCampaigns();save();}
 
 function renderFeedCampaigns(){
  const list=$('feedCampaignList');if(!list)return;
@@ -248,7 +248,7 @@ function addFeedCampaign(){
  data.feedReceipts=data.feedReceipts||[];data.feedReceipts.push({campaign,amount});
  $('feedAmount').value='';renderFeedCampaigns();save();
 }
-function removeFeedCampaign(i){if(!confirm('هل تريد حذف كمية العلف هذه؟'))return;data.feedReceipts.splice(i,1);renderFeedCampaigns();save();}
+function removeFeedCampaign(i){if(!confirm('تحذير: سيتم حذف كمية العلف هذه نهائيًا من سجل الدفعة. هل أنت متأكد من الحذف؟'))return;data.feedReceipts.splice(i,1);renderFeedCampaigns();save();}
 
 function summary(){
  if($('feedInTotal'))$('feedInTotal').textContent=totalFeedIn();
@@ -355,7 +355,7 @@ let archive=getArchive(); archive.unshift({endedAt:new Date().toISOString(),name
 localStorage.setItem('poultryBatchesArchive',JSON.stringify(archive));localStorage.setItem('poultryCard',JSON.stringify(fresh()));alert('تم حفظ الدفعة السابقة. يمكنك بدء تسجيل دفعة جديدة الآن.');location.reload();}
 function showArchive(){let box=$('archiveView'),a=getArchive();box.style.display='block';box.innerHTML='<b>سجل الدفعات السابقة ('+a.length+')</b><br>'+(a.length?a.map((x,i)=>'<div style="padding:8px;margin:6px 0;border:1px solid #d6e0d8;border-radius:8px"><b>'+(i+1)+'. '+escapeHtml(x.name)+'</b><br><small>تاريخ الأرشفة: '+new Date(x.endedAt).toLocaleString()+'</small><br>عدد البداية: '+(x.data.start||0)+' — الوفيات: '+sum(x.data.weeks.flatMap(w=>w.mort))+' — العلف: '+sum(x.data.weeks.flatMap(w=>w.feed))+'</div>').join(''):'لا توجد دفعات محفوظة بعد');}
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
-function resetData(){if(confirm('هل أنت متأكد؟ سيتم مسح بيانات الدفعة الحالية فقط، ولن تُحذف الدفعات المؤرشفة.')){localStorage.setItem('poultryCard',JSON.stringify(fresh()));location.reload();}}
+function resetData(){if(confirm('تحذير: سيتم مسح جميع بيانات الدفعة الحالية نهائيًا. لن تُحذف الدفعات المؤرشفة. هل تريد المتابعة؟')){localStorage.setItem('poultryCard',JSON.stringify(fresh()));location.reload();}}
 ['farm','breeder','start','batch','date','feedOut','slaughter','gifts'].forEach(k=>$(k).value=data[k]??'');
 render();renderFeedCampaigns();renderMarketCampaigns();summary();showTab(localStorage.getItem('poultryActiveTab')||'chicken');
 </script>
