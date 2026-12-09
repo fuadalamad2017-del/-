@@ -15,6 +15,19 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Validate offline web app
+        run: |
+          node - <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('www/index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+          for (const script of scripts) new Function(script);
+          JSON.parse(fs.readFileSync('www/manifest.webmanifest', 'utf8'));
+          for (const token of ['الحملة الثامنة', 'مقرر استهلاك العلف خلال 24 ساعة', 'تم تطوير هذا البرنامج بواسطة فؤاد العماد']) {
+            if (!html.includes(token)) throw new Error('Missing required app content: ' + token);
+          }
+          console.log('HTML scripts and manifest validated.');
+          NODE
       - run: npm install -g cordova
       - run: cordova platform add android
       - run: cordova plugin add cordova-plugin-printer-stom
@@ -23,3 +36,4 @@ jobs:
         with:
           name: alam-dawajin-android
           path: platforms/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
