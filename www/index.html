@@ -165,7 +165,7 @@ const fresh=()=>({farm:'',breeder:'',start:5000,batch:'',date:'',feedReceipts:[]
 let data;try{data=JSON.parse(localStorage.getItem('poultryCard')||'null')}catch(e){data=null}
 if(!data)data=fresh();
 if(!Array.isArray(data.weeks)||data.weeks.length!==12)data.weeks=Array.from({length:12},(_,i)=>data.weeks?.[i]||blank());
-if(!Array.isArray(data.marketSales)){data.marketSales=[];if(totalMarket()>0)data.marketSales.push({campaign:'1',amount:String(data.market)});delete data.market;}
+if(!Array.isArray(data.marketSales)){data.marketSales=[];if(num(data.market)>0)data.marketSales.push({campaign:'1',amount:String(data.market)});delete data.market;}
 if(!Array.isArray(data.feedReceipts)){data.feedReceipts=[];if(num(data.feedIn)>0)data.feedReceipts.push({campaign:'1',amount:String(data.feedIn)});delete data.feedIn;}
 data.weeks.forEach(w=>{if(!Array.isArray(w.mort))w.mort=Array(7).fill('');if(!Array.isArray(w.feed))w.feed=Array(7).fill('')});
 const $=id=>document.getElementById(id), num=v=>Number(v)||0, sum=a=>a.reduce((s,x)=>s+num(x),0);
@@ -202,8 +202,8 @@ function addFeedCampaign(){
 }
 function removeFeedCampaign(i){if(!confirm('هل تريد حذف كمية العلف هذه؟'))return;data.feedReceipts.splice(i,1);renderFeedCampaigns();save();}
 
-function summary(){if($('feedInTotal'))$('feedInTotal').textContent=totalFeedIn();if($('marketTotal'))$('marketTotal').textContent=totalMarket();let m=sum(data.weeks.flatMap(w=>w.mort)),f=sum(data.weeks.flatMap(w=>w.feed)),age=data.weeks.reduce((a,w)=>a+w.mort.filter(x=>x!=='').length,0),out=num(data.slaughter)+num(data.market)+num(data.gifts);$('allMort').textContent=m;$('allFeed').textContent=f;$('age').textContent=age;$('outBirds').textContent=out;$('giftTotal').textContent=num(data.gifts);$('remaining').textContent=num(data.start)-m-out;$('remainingFeed').textContent=totalFeedIn()-f-num(data.feedOut);}
-['farm','breeder','start','batch','date','feedOut','slaughter','market','gifts'].forEach(k=>$(k).addEventListener('input',save));
+function summary(){if($('feedInTotal'))$('feedInTotal').textContent=totalFeedIn();if($('marketTotal'))$('marketTotal').textContent=totalMarket();let m=sum(data.weeks.flatMap(w=>w.mort)),f=sum(data.weeks.flatMap(w=>w.feed)),age=data.weeks.reduce((a,w)=>a+w.mort.filter(x=>x!=='').length,0),out=num(data.slaughter)+totalMarket()+num(data.gifts);$('allMort').textContent=m;$('allFeed').textContent=f;$('age').textContent=age;$('outBirds').textContent=out;$('giftTotal').textContent=num(data.gifts);$('remaining').textContent=num(data.start)-m-out;$('remainingFeed').textContent=totalFeedIn()-f-num(data.feedOut);}
+['farm','breeder','start','batch','date','feedOut','slaughter','gifts'].forEach(k=>$(k).addEventListener('input',save));
 $('week').addEventListener('change',render);
 function exportData(){let rows=[['الأسبوع','اليوم','الوفيات (حبة)','العلف المستهلك'],...data.weeks.flatMap((w,i)=>dayNames.map((d,j)=>[weekNames[i],d,w.mort[j],w.feed[j]])),[],['اسم المزرعة',data.farm],['اسم المربي',data.breeder],['اسم الدفعة',data.batch],['عدد الدجاج عند البداية',data.start],['الحملة','كمية العلف'],...(data.feedReceipts||[]).map(x=>['الحملة '+x.campaign,x.amount]),['إجمالي العلف الوارد',totalFeedIn()],['العلف المنقول',data.feedOut],['مجموع الذبح',data.slaughter],['حملة التسويق','عدد الدجاج'],...(data.marketSales||[]).map(x=>['الحملة '+x.campaign,x.amount]),['إجمالي التسويق',totalMarket()],['الدجاج الخارج صدقة أو هدية',data.gifts]];let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='سجل-عالم-الدواجن.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 
@@ -215,7 +215,7 @@ function printReport(mode='full'){
  }));
  const duration=dayRows.length;
  const m=sum(weeks.flatMap(w=>w.mort||[])), f=sum(weeks.flatMap(w=>w.feed||[]));
- const g=num(data.gifts), out=num(data.slaughter)+num(data.market)+g;
+ const g=num(data.gifts), out=num(data.slaughter)+totalMarket()+g;
  const rem=num(data.start)-m-out, rf=totalFeedIn()-f-num(data.feedOut);
  const esc=escapeHtml, has=v=>String(v??'').trim()!=='';
  const cell=(label,value)=>'<tr><th>'+label+'</th><td>'+esc(value)+'</td></tr>';
@@ -285,7 +285,7 @@ localStorage.setItem('poultryBatchesArchive',JSON.stringify(archive));localStora
 function showArchive(){let box=$('archiveView'),a=getArchive();box.style.display='block';box.innerHTML='<b>سجل الدفعات السابقة ('+a.length+')</b><br>'+(a.length?a.map((x,i)=>'<div style="padding:8px;margin:6px 0;border:1px solid #d6e0d8;border-radius:8px"><b>'+(i+1)+'. '+escapeHtml(x.name)+'</b><br><small>تاريخ الأرشفة: '+new Date(x.endedAt).toLocaleString()+'</small><br>عدد البداية: '+(x.data.start||0)+' — الوفيات: '+sum(x.data.weeks.flatMap(w=>w.mort))+' — العلف: '+sum(x.data.weeks.flatMap(w=>w.feed))+'</div>').join(''):'لا توجد دفعات محفوظة بعد');}
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function resetData(){if(confirm('هل أنت متأكد؟ سيتم مسح بيانات الدفعة الحالية فقط، ولن تُحذف الدفعات المؤرشفة.')){localStorage.setItem('poultryCard',JSON.stringify(fresh()));location.reload();}}
-['farm','breeder','start','batch','date','feedOut','slaughter','market','gifts'].forEach(k=>$(k).value=data[k]??'');
+['farm','breeder','start','batch','date','feedOut','slaughter','gifts'].forEach(k=>$(k).value=data[k]??'');
 render();renderFeedCampaigns();renderMarketCampaigns();summary();
 </script>
 <script>
