@@ -87,7 +87,7 @@ button.danger{background:#fff0ef;color:#a12d2d;box-shadow:none;border:1px solid 
 @media(min-width:600px){main{padding:18px 18px 30px}.card{padding:20px}.days{gap:12px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:380px){header h1{font-size:22px}.card{padding:13px}.btns{grid-template-columns:1fr}.btns button:last-child{grid-column:auto}.fields{gap:7px}}
 
-.main-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0 16px;position:sticky;top:0;z-index:5;padding:8px;background:#f3f6f2ee;border:1px solid #e1e9e1;border-radius:16px;backdrop-filter:blur(8px)}
+.main-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:13px 0 16px;position:sticky;top:0;z-index:5;padding:8px;background:#f3f6f2ee;border:1px solid #e1e9e1;border-radius:16px;backdrop-filter:blur(8px)}
 .main-tabs .tab-button{padding:12px 5px;font-size:12px;line-height:1.5;box-shadow:none;border:1px solid #dce9dc;background:#fff;color:#24543a}
 .main-tabs .tab-button.active{background:linear-gradient(135deg,#155637,#23784c);color:#fff;border-color:#155637}
 .tab-panel[hidden]{display:none!important}
@@ -96,7 +96,7 @@ button.danger{background:#fff0ef;color:#a12d2d;box-shadow:none;border:1px solid 
 <body>
 <header><main style="padding:0;margin:auto"><h1>🐔 عالم الدواجن</h1><p>الكرت الإلكتروني لمتابعة وتصفية دفعة الدواجن — 12 أسبوعًا</p><p style="margin-top:8px;font-size:11px;opacity:.95">مرحباً بك في عالم الدواجن — تم تطوير هذا البرنامج بواسطة فؤاد العماد.</p></main></header>
 <main>
-<nav class="main-tabs" aria-label="أقسام التطبيق"><button type="button" class="tab-button active" data-tab="home">🏠 الرئيسية</button><button type="button" class="tab-button" data-tab="chicken">🐔 بيانات الدجاج</button><button type="button" class="tab-button" data-tab="feed">🌾 بيانات العلف</button><button type="button" class="tab-button" data-tab="marketing">🛒 بيانات التسويق</button></nav>
+<nav class="main-tabs" aria-label="أقسام التطبيق"><button type="button" class="tab-button active" data-tab="home" onclick="showTab(\'home\')">🏠 الرئيسية</button><button type="button" class="tab-button" data-tab="chicken" onclick="showTab(\'chicken\')">🐔 بيانات الدجاج</button><button type="button" class="tab-button" data-tab="feed" onclick="showTab(\'feed\')">🌾 بيانات العلف</button><button type="button" class="tab-button" data-tab="marketing" onclick="showTab(\'marketing\')">🛒 بيانات التسويق</button></nav>
 <section class="card tab-panel" id="chickenPanel">
 <h2>بيانات الدجاج والدفعة</h2>
 <div class="grid">
@@ -257,7 +257,7 @@ function showTab(name){
  document.querySelectorAll('.tab-button').forEach(btn=>btn.classList.toggle('active',btn.dataset.tab===name));
  localStorage.setItem('poultryActiveTab',name);
 }
-document.querySelectorAll('.tab-button').forEach(btn=>btn.addEventListener('click',()=>showTab(btn.dataset.tab)));
+window.showTab=showTab;
 
 function exportData(){let rows=[['الأسبوع','اليوم','الوفيات (حبة)','العلف المستهلك'],...data.weeks.flatMap((w,i)=>dayNames.map((d,j)=>[weekNames[i],d,w.mort[j],w.feed[j]])),[],['اسم المزرعة',data.farm],['اسم المربي',data.breeder],['اسم الدفعة',data.batch],['عدد الدجاج عند البداية',data.start],['الحملة','كمية العلف'],...(data.feedReceipts||[]).map(x=>['الحملة '+x.campaign,x.amount]),['إجمالي العلف الوارد',totalFeedIn()],['العلف المنقول',data.feedOut],['مجموع الذبح',data.slaughter],['حملة التسويق','التاريخ','عدد الدجاج','الوزن كجم','سعر الكيلو','قيمة البيع'],...(data.marketingEntries||[]).map(x=>['الحملة '+campaignLabels[Number(x.campaign)-1],x.date||'',x.count||0,x.weight||0,x.price||0,(Number(x.weight)||0)*(Number(x.price)||0)]),['إجمالي التسويق',totalMarket()],['إجمالي وزن التسويق',totalMarketWeight()],['إجمالي قيمة البيع',totalMarketRevenue()],['الدجاج الخارج صدقة أو هدية',data.gifts]];let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='سجل-عالم-الدواجن.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 
