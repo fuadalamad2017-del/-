@@ -41,6 +41,52 @@ button.secondary{background:#e5eee6;color:#19462a}button.danger{background:#9b2c
 @media print{header{background:#fff;color:#000}button,.saved{display:none}.card{box-shadow:none;break-inside:avoid}body{background:white}}
 #printReport{display:none}@media print{@page{size:A4;margin:12mm}body>header,body>main{display:none!important}#printReport{display:block!important;direction:rtl;font-family:Tahoma,Arial,sans-serif;color:#111}#printReport h1{text-align:center;color:#14532d}#printReport table{width:100%;border-collapse:collapse;margin:8px 0}#printReport th,#printReport td{border:1px solid #888;padding:5px;text-align:center}#printReport th{background:#eaf3eb}#printReport .daily{font-size:9px}#printReport .daily thead{display:table-header-group}}</style>
 <script src="cordova.js"></script>
+
+<style>
+:root{--green:#123f2b;--green2:#176b45;--lime:#b7d96b;--bg:#f3f6f2;--line:#e1e9e1;--ink:#18271e;--muted:#718076;--gold:#e7b85c}
+body{background:var(--bg);font-family:"Noto Kufi Arabic",Tahoma,Arial,sans-serif;color:var(--ink);padding-bottom:24px}
+header{position:relative;overflow:hidden;background:linear-gradient(128deg,#0d3022 0%,#14563a 58%,#23784d 100%);padding:25px 16px 30px;border-radius:0 0 28px 28px;box-shadow:0 10px 28px #123f2b24}
+header:before,header:after{content:"";position:absolute;border:1px solid #ffffff16;border-radius:50%;pointer-events:none}
+header:before{width:230px;height:230px;left:-85px;top:-115px}
+header:after{width:160px;height:160px;left:35px;top:-85px}
+header main{position:relative;z-index:1}
+header h1{font-size:25px;letter-spacing:-.5px;margin:0 0 8px;display:flex;align-items:center;gap:9px}
+header p{font-size:11px;line-height:1.8;color:#e0eee4}
+header p:last-child{display:inline-block;background:#ffffff15;border:1px solid #ffffff20;border-radius:30px;padding:5px 11px;margin-top:12px!important}
+main{width:min(820px,100%);padding:13px 13px 24px}
+.card{border:1px solid #e7eee7;border-radius:19px;padding:17px;margin:13px 0;background:#fff;box-shadow:0 5px 20px #173c2310}
+h2{font-size:16px;color:#174b32;margin:0 0 15px;display:flex;align-items:center;gap:9px}
+h2:before{content:"";width:4px;height:19px;border-radius:4px;background:var(--lime);display:inline-block}
+.grid{gap:12px}
+label{font-size:12px;font-weight:700;color:#56685c;margin-bottom:7px}
+input,select{border:1px solid #dce6dc;border-radius:12px;background:#fbfdfb;padding:13px 11px;font-size:14px;transition:.2s}
+input:focus,select:focus{outline:none;border-color:#43865d;box-shadow:0 0 0 3px #43865d18;background:white}
+.weekbar{background:#f4f8f3;border:1px solid #e4ede3;padding:11px;border-radius:14px}
+.weekbar h2{margin:0;font-size:15px}
+.weekbar select{background:white}
+.saved{font-size:11px;color:#237747;font-weight:700}
+.note{font-size:11px;color:var(--muted);line-height:1.9}
+.days{gap:10px;margin-top:13px}
+.day{border:1px solid #e3ebe3;border-radius:15px;padding:13px;background:linear-gradient(145deg,#fff,#fbfdfb)}
+.dayhead{font-size:13px;color:#174b32;display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}
+.fields{gap:10px}
+.field label{font-size:11px}
+.weektotal{gap:10px}
+.totalbox{background:linear-gradient(135deg,#edf6ed,#f6f9ee);border:1px solid #e0ebdd;border-radius:14px;padding:13px}
+.totalbox small,.stat small{font-size:11px;color:#64766a}
+.totalbox b{font-size:21px;color:#155536}
+.stats{gap:10px}
+.stat{background:#f7faf6;border:1px solid #e5ede4;border-radius:14px;padding:13px}
+.stat b{font-size:20px;color:#145536;display:block;margin-top:4px}
+button{border-radius:12px;padding:13px 12px;font-size:13px;font-weight:700;background:linear-gradient(135deg,#155637,#23784c);box-shadow:0 4px 10px #14532d1c;transition:transform .15s,filter .15s}
+button:active{transform:scale(.98);filter:brightness(.95)}
+button.secondary{background:#edf4ed;color:#1b5535;box-shadow:none;border:1px solid #dce9dc}
+button.danger{background:#fff0ef;color:#a12d2d;box-shadow:none;border:1px solid #f2d6d3}
+.btns{gap:9px}
+#archiveView{background:#f7faf6;border:1px solid #e4ece3;border-radius:13px;padding:12px;margin-top:13px}
+@media(min-width:600px){main{padding:18px 18px 30px}.card{padding:20px}.days{gap:12px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:380px){header h1{font-size:22px}.card{padding:13px}.btns{grid-template-columns:1fr}.btns button:last-child{grid-column:auto}.fields{gap:7px}}
+</style>
 </head>
 <body>
 <header><main style="padding:0;margin:auto"><h1>🐔 عالم الدواجن</h1><p>الكرت الإلكتروني لمتابعة وتصفية دفعة الدواجن — 12 أسبوعًا</p><p style="margin-top:8px;font-size:11px;opacity:.95">هذا البرنامج تم بناءه وتطويره من قبل المهندس / فؤاد العماد.</p></main></header>
