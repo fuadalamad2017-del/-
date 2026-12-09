@@ -169,7 +169,7 @@ button.danger{background:#fff0ef;color:#a12d2d;box-shadow:none;border:1px solid 
 <div class="stat"><small>مجموع العلف المستهلك</small><b id="allFeed">0</b></div>
 <div class="stat"><small>الدجاج المنصرف (ذبح + تسويق + صدقة/هدية)</small><b id="outBirds">0</b></div><div class="stat"><small>الدجاج الخارج صدقة أو هدية</small><b id="giftTotal">0</b></div>
 <div class="stat"><small>الدجاج الباقي</small><b id="remaining">0</b></div>
-<div class="stat"><small>العلف الباقي</small><b id="remainingFeed">0</b></div><div class="stat"><small>مقرر استهلاك العلف خلال 24 ساعة</small><b id="dailyFeedAllowance">0</b><small id="dailyFeedAge">العمر اليومي: 0 يوم</small></div>
+<div class="stat"><small>العلف الباقي</small><b id="remainingFeed">0</b></div><div class="stat"><small>مقرر استهلاك العلف خلال 24 ساعة</small><b id="dailyFeedAllowance">0</b></div>
 </div>
 <p class="note">الحسابات: الدجاج الباقي = عدد البداية − الوفيات − الذبح − التسويق − الصدقة والهدايا. العلف الباقي = العلف الوارد − العلف المستهلك − العلف المنقول. راجع الأرقام المدخلة قبل اعتماد التصفية النهائية.</p>
 </section>
@@ -262,7 +262,6 @@ function summary(){
  if(data.date){const startDate=new Date(data.date+'T00:00:00');const now=new Date();const today=new Date(now.getFullYear(),now.getMonth(),now.getDate());if(!isNaN(startDate.getTime()))ageDays=Math.max(0,Math.min(84,Math.floor((today-startDate)/86400000)+1));}
  const allowance=(remaining/1000)*3.5*ageDays/50;
  if($('dailyFeedAllowance'))$('dailyFeedAllowance').textContent=allowance.toFixed(2)+' كجم';
- if($('dailyFeedAge'))$('dailyFeedAge').textContent='العمر اليومي: '+ageDays+' يوم · مقرر 24 ساعة';
 }
 ['farm','breeder','start','batch','date','feedOut','slaughter','gifts'].forEach(k=>$(k).addEventListener('input',save));
 $('week').addEventListener('change',render);
@@ -276,7 +275,7 @@ function showTab(name){
 }
 document.querySelectorAll('.tab-button').forEach(btn=>btn.addEventListener('click',()=>showTab(btn.dataset.tab)));
 
-function exportData(){let rows=[['الأسبوع','اليوم','الوفيات (حبة)','العلف المستهلك'],...data.weeks.flatMap((w,i)=>dayNames.map((d,j)=>[weekNames[i],d,w.mort[j],w.feed[j]])),[],['اسم المزرعة',data.farm],['اسم المربي',data.breeder],['اسم الدفعة',data.batch],['عدد الدجاج عند البداية',data.start],['الحملة','كمية العلف'],...(data.feedReceipts||[]).map(x=>['الحملة '+x.campaign,x.amount]),['إجمالي العلف الوارد',totalFeedIn()],['العلف المنقول',data.feedOut],['مجموع الذبح',data.slaughter],['حملة التسويق','التاريخ','عدد الدجاج','الوزن كجم','سعر الكيلو','قيمة البيع'],...Array.from({length:8},(_,i)=>{let x=data.marketingCampaigns[String(i+1)]||{};return ['الحملة '+campaignLabels[i],x.date||'',x.count||0,x.weight||0,x.price||0,(Number(x.weight)||0)*(Number(x.price)||0)];}),['إجمالي التسويق',totalMarket()],['إجمالي وزن التسويق',totalMarketWeight()],['إجمالي قيمة البيع',totalMarketRevenue()],['الدجاج الخارج صدقة أو هدية',data.gifts]];let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='سجل-عالم-الدواجن.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+function exportData(){let rows=[['الأسبوع','اليوم','الوفيات (حبة)','العلف المستهلك'],...data.weeks.flatMap((w,i)=>dayNames.map((d,j)=>[weekNames[i],d,w.mort[j],w.feed[j]])),[],['اسم المزرعة',data.farm],['اسم المربي',data.breeder],['اسم الدفعة',data.batch],['عدد الدجاج عند البداية',data.start],['الحملة','كمية العلف'],...(data.feedReceipts||[]).map(x=>['الحملة '+x.campaign,x.amount]),['إجمالي العلف الوارد',totalFeedIn()],['العلف المنقول',data.feedOut],['مجموع الذبح',data.slaughter],['حملة التسويق','التاريخ','عدد الدجاج','الوزن كجم','سعر الكيلو','قيمة البيع'],...(data.marketingEntries||[]).map(x=>['الحملة '+campaignLabels[Number(x.campaign)-1],x.date||'',x.count||0,x.weight||0,x.price||0,(Number(x.weight)||0)*(Number(x.price)||0)]),['إجمالي التسويق',totalMarket()],['إجمالي وزن التسويق',totalMarketWeight()],['إجمالي قيمة البيع',totalMarketRevenue()],['الدجاج الخارج صدقة أو هدية',data.gifts]];let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='سجل-عالم-الدواجن.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 
 function printReport(mode='full'){
  const weeks=data.weeks||[], dayRows=[];
