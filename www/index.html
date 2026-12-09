@@ -86,27 +86,55 @@ button.danger{background:#fff0ef;color:#a12d2d;box-shadow:none;border:1px solid 
 #archiveView{background:#f7faf6;border:1px solid #e4ece3;border-radius:13px;padding:12px;margin-top:13px}
 @media(min-width:600px){main{padding:18px 18px 30px}.card{padding:20px}.days{gap:12px}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:380px){header h1{font-size:22px}.card{padding:13px}.btns{grid-template-columns:1fr}.btns button:last-child{grid-column:auto}.fields{gap:7px}}
+
+.main-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:13px 0 16px;position:sticky;top:0;z-index:5;padding:8px;background:#f3f6f2ee;border:1px solid #e1e9e1;border-radius:16px;backdrop-filter:blur(8px)}
+.main-tabs .tab-button{padding:12px 5px;font-size:12px;line-height:1.5;box-shadow:none;border:1px solid #dce9dc;background:#fff;color:#24543a}
+.main-tabs .tab-button.active{background:linear-gradient(135deg,#155637,#23784c);color:#fff;border-color:#155637}
+.tab-panel[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header><main style="padding:0;margin:auto"><h1>🐔 عالم الدواجن</h1><p>الكرت الإلكتروني لمتابعة وتصفية دفعة الدواجن — 12 أسبوعًا</p><p style="margin-top:8px;font-size:11px;opacity:.95">مرحباً بك في عالم الدواجن — تم تطوير هذا البرنامج بواسطة فؤاد العماد.</p></main></header>
 <main>
-<section class="card">
-<h2>بيانات الدفعة</h2>
+<nav class="main-tabs" aria-label="أقسام التطبيق"><button type="button" class="tab-button active" data-tab="chicken">🐔 بيانات الدجاج</button><button type="button" class="tab-button" data-tab="feed">🌾 بيانات العلف</button><button type="button" class="tab-button" data-tab="marketing">🛒 بيانات التسويق</button></nav>
+<section class="card tab-panel" id="chickenPanel">
+<h2>بيانات الدجاج والدفعة</h2>
 <div class="grid">
 <div><label>عدد الدجاج عند البداية</label><input id="start" type="number" min="0" value="5000"></div>
 <div><label>اسم المزرعة</label><input id="farm" placeholder="اكتب اسم المزرعة"></div><div><label>اسم المربي</label><input id="breeder" placeholder="اكتب اسم المربي"></div><div><label>اسم الدفعة</label><input id="batch" placeholder="اكتب اسم الدفعة"></div>
 <div><label>تاريخ بداية الدورة</label><input id="date" type="date"></div>
 </div>
 </section>
-<section class="card">
-<div class="weekbar"><h2>سجل الأسبوع</h2><select id="week" aria-label="اختيار الأسبوع"></select><span class="saved" id="saved">يتم الحفظ تلقائيًا على هذا الجهاز</span></div>
-<p class="note">سجّل بيانات كل يوم في الخانات أدناه. صُمّم السجل على شكل بطاقات حتى يظهر كاملًا على شاشة الهاتف دون قصّ الأعمدة. يمكنك الرجوع إلى أي أسبوع وتعديل بياناته.</p>
+<section class="card tab-panel" id="chickenRecordPanel">
+<div class="weekbar"><h2>سجل الوفيات الأسبوعي</h2><select id="week" aria-label="اختيار الأسبوع"></select><span class="saved" id="saved">يتم الحفظ تلقائيًا على هذا الجهاز</span></div>
+<p class="note">اختر الأسبوع ثم سجّل وفيات الدجاج لكل يوم. يمكنك الرجوع إلى أي أسبوع وتعديل بياناته.</p>
 <div class="days" id="days"></div>
-<div class="weektotal">
-<div class="totalbox"><small>إجمالي وفيات الأسبوع</small><b id="mortTotal">0</b></div>
-<div class="totalbox"><small>إجمالي علف الأسبوع</small><b id="feedTotal">0</b></div>
+<div class="weektotal"><div class="totalbox"><small>إجمالي وفيات الأسبوع</small><b id="mortTotal">0</b></div></div>
+</section>
+<section class="card tab-panel" id="feedPanel" hidden>
+<div class="weekbar"><h2>استهلاك العلف اليومي</h2><span class="saved">اختر الأسبوع من قسم الدجاج</span></div>
+<div class="days" id="feedDays"></div>
+<div class="weektotal"><div class="totalbox"><small>إجمالي علف الأسبوع</small><b id="feedTotal">0</b></div></div>
+<h2 style="margin-top:18px">وارد العلف وحركته</h2>
+<div class="grid">
+<div style="grid-column:1/-1"><label>العلف الوارد حسب الحملات</label>
+<div class="fields" style="grid-template-columns:1fr 1fr">
+<div class="field"><label>اختر الحملة</label><select id="feedCampaign"><option value="1">الحملة الأولى</option><option value="2">الحملة الثانية</option><option value="3">الحملة الثالثة</option><option value="4">الحملة الرابعة</option><option value="5">الحملة الخامسة</option><option value="6">الحملة السادسة</option><option value="7">الحملة السابعة</option><option value="8">الحملة الثامنة</option></select></div>
+<div class="field"><label>كمية العلف</label><input id="feedAmount" type="number" min="0" step="any" inputmode="decimal" placeholder="أدخل الكمية"></div></div>
+<button type="button" class="secondary" onclick="addFeedCampaign()" style="width:100%;margin-top:9px">＋ إضافة كمية للحملة</button>
+<div id="feedCampaignList" style="margin-top:10px"></div>
+<div class="totalbox" style="margin-top:9px"><small>إجمالي العلف الوارد</small><b id="feedInTotal">0</b></div></div>
+<div><label>إجمالي العلف المنقول</label><input id="feedOut" type="number" min="0" step="any"></div>
 </div>
+<p class="note">تُجمع كميات العلف اليومية والوارد والمنقول تلقائيًا في ملخص الدورة.</p>
+</section>
+<section class="card tab-panel" id="marketingPanel" hidden>
+<h2>بيانات التسويق</h2>
+<p class="note">ثماني حملات مستقلة. أدخل التاريخ وعدد الدجاج والوزن الإجمالي وسعر الكيلو، وستُحسب قيمة البيع تلقائيًا.</p>
+<div id="marketCampaignList" style="margin-top:10px"></div>
+<div class="totalbox" style="margin-top:9px"><small>إجمالي الدجاج المسوّق</small><b id="marketTotal">0</b></div>
+<div class="totalbox" style="margin-top:9px"><small>إجمالي وزن التسويق</small><b id="marketWeightTotal">0</b></div>
+<div class="totalbox" style="margin-top:9px"><small>إجمالي قيمة البيع</small><b id="marketRevenueTotal">0</b></div>
 </section>
 <section class="card">
 <h2>حركة العلف والطيور</h2>
@@ -121,14 +149,7 @@ button.danger{background:#fff0ef;color:#a12d2d;box-shadow:none;border:1px solid 
 <div class="totalbox" style="margin-top:9px"><small>إجمالي العلف الوارد</small><b id="feedInTotal">0</b></div>
 </div>
 <div><label>إجمالي العلف المنقول</label><input id="feedOut" type="number" min="0" step="any"></div>
-<div><label>مجموع الذبح (حبة)</label><input id="slaughter" type="number" min="0" step="1"></div>
-<div style="grid-column:1/-1"><label>سجل التسويق — 8 حملات مستقلة</label>
-<p class="note">لكل حملة أدخل التاريخ وعدد الدجاج والوزن الإجمالي وسعر الكيلو. تُحسب قيمة البيع تلقائيًا (الوزن × السعر)، ويُخصم عدد التسويق من الرصيد مرة واحدة فقط.</p>
-<div id="marketCampaignList" style="margin-top:10px"></div>
-<div class="totalbox" style="margin-top:9px"><small>إجمالي الدجاج المسوّق</small><b id="marketTotal">0</b></div>
-<div class="totalbox" style="margin-top:9px"><small>إجمالي وزن التسويق</small><b id="marketWeightTotal">0</b></div>
-<div class="totalbox" style="margin-top:9px"><small>إجمالي قيمة البيع</small><b id="marketRevenueTotal">0</b></div>
-</div><div><label>الدجاج الخارج صدقة أو هدية (حبة)</label><input id="gifts" type="number" min="0" step="1" placeholder="0"></div>
+<div><label>مجموع الذبح (حبة)</label><input id="slaughter" type="number" min="0" step="1"></div><div><label>الدجاج الخارج صدقة أو هدية (حبة)</label><input id="gifts" type="number" min="0" step="1" placeholder="0"></div>
 </div>
 <p class="note">أدخل إجمالي الحركة المسجلة في كرت الدفعة الأصلي.</p>
 </section>
@@ -180,7 +201,7 @@ const totalMarketRevenue=()=>Object.values(data.marketingCampaigns||{}).reduce((
 const totalFeedIn=()=>sum((data.feedReceipts||[]).map(x=>x.amount));
 $('week').innerHTML=weekNames.map((w,i)=>`<option value="${i}">الأسبوع ${w}</option>`).join('');
 function save(){['farm','breeder','start','batch','date','feedOut','slaughter','gifts'].forEach(k=>data[k]=$(k).value);localStorage.setItem('poultryCard',JSON.stringify(data));summary();$('saved').textContent='✓ تم الحفظ تلقائيًا';}
-function render(){let wi=+$('week').value,w=data.weeks[wi];$('days').innerHTML=dayNames.map((d,i)=>`<div class="day"><div class="dayhead">${d} — العمر: ${wi*7+i+1} يوم</div><div class="fields"><div class="field"><label>الوفيات (حبة)</label><input type="number" min="0" step="1" inputmode="numeric" aria-label="وفيات ${d}" value="${w.mort[i]??''}" data-k="mort" data-i="${i}"></div><div class="field"><label>العلف المستهلك</label><input type="number" min="0" step="any" inputmode="decimal" aria-label="علف ${d}" value="${w.feed[i]??''}" data-k="feed" data-i="${i}"></div></div></div>`).join('');document.querySelectorAll('#days input').forEach(el=>el.addEventListener('input',e=>{let x=e.target;data.weeks[wi][x.dataset.k][+x.dataset.i]=x.value;save();weekTotals();}));weekTotals();}
+function render(){let wi=+$('week').value,w=data.weeks[wi];$('days').innerHTML=dayNames.map((d,i)=>`<div class="day"><div class="dayhead">${d} — العمر: ${wi*7+i+1} يوم</div><div class="field"><label>الوفيات (حبة)</label><input type="number" min="0" step="1" inputmode="numeric" aria-label="وفيات ${d}" value="${w.mort[i]??''}" data-k="mort" data-i="${i}"></div></div>`).join('');$('feedDays').innerHTML=dayNames.map((d,i)=>`<div class="day"><div class="dayhead">${d} — العمر: ${wi*7+i+1} يوم</div><div class="field"><label>العلف المستهلك</label><input type="number" min="0" step="any" inputmode="decimal" aria-label="علف ${d}" value="${w.feed[i]??''}" data-k="feed" data-i="${i}"></div></div>`).join('');['#days','#feedDays'].forEach(sel=>document.querySelectorAll(sel+' input').forEach(el=>el.addEventListener('input',e=>{let x=e.target;data.weeks[wi][x.dataset.k][+x.dataset.i]=x.value;save();weekTotals();})));weekTotals();}
 function weekTotals(){let w=data.weeks[+$('week').value];$('mortTotal').textContent=sum(w.mort);$('feedTotal').textContent=sum(w.feed);}
 function renderMarketCampaigns(){
  const list=$('marketCampaignList');if(!list)return;
@@ -238,6 +259,16 @@ function summary(){
 }
 ['farm','breeder','start','batch','date','feedOut','slaughter','gifts'].forEach(k=>$(k).addEventListener('input',save));
 $('week').addEventListener('change',render);
+
+function showTab(name){
+ document.querySelectorAll('.tab-panel').forEach(p=>p.hidden=true);
+ const map={chicken:['chickenPanel','chickenRecordPanel'],feed:['feedPanel'],marketing:['marketingPanel']};
+ (map[name]||map.chicken).forEach(id=>$(id).hidden=false);
+ document.querySelectorAll('.tab-button').forEach(btn=>btn.classList.toggle('active',btn.dataset.tab===name));
+ localStorage.setItem('poultryActiveTab',name);
+}
+document.querySelectorAll('.tab-button').forEach(btn=>btn.addEventListener('click',()=>showTab(btn.dataset.tab)));
+
 function exportData(){let rows=[['الأسبوع','اليوم','الوفيات (حبة)','العلف المستهلك'],...data.weeks.flatMap((w,i)=>dayNames.map((d,j)=>[weekNames[i],d,w.mort[j],w.feed[j]])),[],['اسم المزرعة',data.farm],['اسم المربي',data.breeder],['اسم الدفعة',data.batch],['عدد الدجاج عند البداية',data.start],['الحملة','كمية العلف'],...(data.feedReceipts||[]).map(x=>['الحملة '+x.campaign,x.amount]),['إجمالي العلف الوارد',totalFeedIn()],['العلف المنقول',data.feedOut],['مجموع الذبح',data.slaughter],['حملة التسويق','التاريخ','عدد الدجاج','الوزن كجم','سعر الكيلو','قيمة البيع'],...Array.from({length:8},(_,i)=>{let x=data.marketingCampaigns[String(i+1)]||{};return ['الحملة '+campaignLabels[i],x.date||'',x.count||0,x.weight||0,x.price||0,(Number(x.weight)||0)*(Number(x.price)||0)];}),['إجمالي التسويق',totalMarket()],['إجمالي وزن التسويق',totalMarketWeight()],['إجمالي قيمة البيع',totalMarketRevenue()],['الدجاج الخارج صدقة أو هدية',data.gifts]];let csv='\ufeff'+rows.map(r=>r.map(x=>'"'+String(x??'').replaceAll('"','""')+'"').join(',')).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='سجل-عالم-الدواجن.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 
 function printReport(mode='full'){
@@ -319,7 +350,7 @@ function showArchive(){let box=$('archiveView'),a=getArchive();box.style.display
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function resetData(){if(confirm('هل أنت متأكد؟ سيتم مسح بيانات الدفعة الحالية فقط، ولن تُحذف الدفعات المؤرشفة.')){localStorage.setItem('poultryCard',JSON.stringify(fresh()));location.reload();}}
 ['farm','breeder','start','batch','date','feedOut','slaughter','gifts'].forEach(k=>$(k).value=data[k]??'');
-render();renderFeedCampaigns();renderMarketCampaigns();summary();
+render();renderFeedCampaigns();renderMarketCampaigns();summary();showTab(localStorage.getItem('poultryActiveTab')||'chicken');
 </script>
 <script>
 if ('serviceWorker' in navigator) {
