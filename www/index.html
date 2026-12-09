@@ -144,7 +144,7 @@ button.danger{background:#fff0ef;color:#a12d2d;box-shadow:none;border:1px solid 
 <div class="stat"><small>الدجاج الباقي</small><b id="remaining">0</b></div>
 <div class="stat"><small>العلف الباقي</small><b id="remainingFeed">0</b></div>
 </div>
-<p class="note">الحسابات: الدجاج الباقي = عدد البداية − الوفيات − الذبح − التسويق. العلف الباقي = العلف الوارد − العلف المستهلك − العلف المنقول. راجع الأرقام المدخلة قبل اعتماد التصفية النهائية.</p>
+<p class="note">الحسابات: الدجاج الباقي = عدد البداية − الوفيات − الذبح − التسويق − الصدقة والهدايا. العلف الباقي = العلف الوارد − العلف المستهلك − العلف المنقول. راجع الأرقام المدخلة قبل اعتماد التصفية النهائية.</p>
 </section>
 <section class="card">
 <div class="btns">
@@ -165,8 +165,8 @@ const fresh=()=>({farm:'',breeder:'',start:5000,batch:'',date:'',feedReceipts:[]
 let data;try{data=JSON.parse(localStorage.getItem('poultryCard')||'null')}catch(e){data=null}
 if(!data)data=fresh();
 if(!Array.isArray(data.weeks)||data.weeks.length!==12)data.weeks=Array.from({length:12},(_,i)=>data.weeks?.[i]||blank());
-if(!Array.isArray(data.marketSales)){data.marketSales=[];if(num(data.market)>0)data.marketSales.push({campaign:'1',amount:String(data.market)});delete data.market;}
-if(!Array.isArray(data.feedReceipts)){data.feedReceipts=[];if(num(data.feedIn)>0)data.feedReceipts.push({campaign:'1',amount:String(data.feedIn)});delete data.feedIn;}
+if(!Array.isArray(data.marketSales)){data.marketSales=[];if(Number(data.market)>0)data.marketSales.push({campaign:'1',amount:String(data.market)});delete data.market;}
+if(!Array.isArray(data.feedReceipts)){data.feedReceipts=[];if(Number(data.feedIn)>0)data.feedReceipts.push({campaign:'1',amount:String(data.feedIn)});delete data.feedIn;}
 data.weeks.forEach(w=>{if(!Array.isArray(w.mort))w.mort=Array(7).fill('');if(!Array.isArray(w.feed))w.feed=Array(7).fill('')});
 const $=id=>document.getElementById(id), num=v=>Number(v)||0, sum=a=>a.reduce((s,x)=>s+num(x),0);
 const totalMarket=()=>sum((data.marketSales||[]).map(x=>x.amount));
@@ -261,7 +261,7 @@ function printReport(mode='full'){
  }
  const report=document.getElementById('printReport');
  report.innerHTML=html;
- const printable='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Tahoma,Arial,sans-serif;color:#111;direction:rtl;padding:12px;position:relative;min-height:260mm;padding-bottom:22mm}h1{text-align:center;color:#14532d;font-size:20px}h2{font-size:16px;color:#14532d;margin:14px 0 6px}p{font-size:12px}table{width:100%;border-collapse:collapse;margin:8px 0;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #888;padding:6px;text-align:center;font-size:11px}th{background:#eaf3eb}.daily th,.daily td{font-size:10px}.report-footer{position:fixed;bottom:0;left:0;right:0;border-top:1px solid #aaa;padding:5px 0 0;text-align:center;font-size:8px;line-height:1.6;color:#555}@page{size:A4;margin:12mm}</style></head><body>'+report.innerHTML+'<footer class="report-footer"><div>المطور: المهندس / فؤاد العماد</div><div>ملاحظة: الأرقام والقيم تُحسب آليًا، ولا تحتاج إلى المراجعة يدويًا.</div></footer></body></html>';
+ const printable='<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:Tahoma,Arial,sans-serif;color:#111;direction:rtl;padding:12px;position:relative;min-height:260mm;padding-bottom:22mm}h1{text-align:center;color:#14532d;font-size:20px}h2{font-size:16px;color:#14532d;margin:14px 0 6px}p{font-size:12px}table{width:100%;border-collapse:collapse;margin:8px 0;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #888;padding:6px;text-align:center;font-size:11px}th{background:#eaf3eb}.daily th,.daily td{font-size:10px}.report-footer{position:fixed;bottom:0;left:0;right:0;border-top:1px solid #aaa;padding:5px 0 0;text-align:center;font-size:8px;line-height:1.6;color:#555}@page{size:A4;margin:12mm}</style></head><body>'+report.innerHTML+'<footer class="report-footer"><div>المطور: المهندس / فؤاد العماد</div><div>يرجى مراجعة البيانات والأرقام قبل اعتماد التقرير.</div></footer></body></html>';
  if(window.cordova && window.cordova.plugins && window.cordova.plugins.printer){
    window.cordova.plugins.printer.print(printable,{name:'تقرير عالم الدواجن'},function(){});
  } else {
