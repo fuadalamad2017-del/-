@@ -81,7 +81,7 @@ input[type=number]{direction:ltr;text-align:center}
 'use strict';
 const $=id=>document.getElementById(id), n=v=>Number(v)||0, sum=a=>a.reduce((s,x)=>s+n(x),0), labels=['الأولى','الثانية','الثالثة','الرابعة','الخامسة','السادسة','السابعة','الثامنة'], days=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع'];
 const blank=()=>({mort:Array(7).fill(''),feed:Array(7).fill('')});
-const fresh=()=>({farm:'',breeder:'',batch:'',start:5000,date:'',slaughter:0,gifts:0,giftEntries:[],weeks:Array.from({length:12},blank),feedEntries:[],marketEntries:[],giftEntries:[]});
+const fresh=()=>({farm:'',breeder:'',batch:'',start:5000,date:'',slaughter:0,weeks:Array.from({length:12},blank),feedEntries:[],marketEntries:[]});
 let data;try{data=JSON.parse(localStorage.getItem('poultryCard')||'null')}catch(e){data=null}if(!data)data=fresh();
 data.weeks=Array.from({length:12},(_,i)=>{let w=data.weeks&&data.weeks[i]||blank();return {mort:Array.from({length:7},(_,j)=>w.mort?.[j]??''),feed:Array.from({length:7},(_,j)=>w.feed?.[j]??'')}});
 data.feedEntries=Array.isArray(data.feedEntries)?data.feedEntries:[];
