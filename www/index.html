@@ -93,7 +93,7 @@ if(!data.marketEntries.length&&Array.isArray(data.marketingEntries))data.marketE
 if(!data.feedEntries.length&&Array.isArray(data.feedReceipts))data.feedEntries=data.feedReceipts.map(x=>({campaign:x.campaign,date:'',received:x.amount,transfer:0}));
 let wi=0;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function save(){for(const k of ['farm','breeder','batch','start','date','slaughter','gifts'])data[k]=$(k).value;localStorage.setItem('poultryCard',JSON.stringify(data));summary();}
+function save(){for(const k of ['farm','breeder','batch','start','date','slaughter'])data[k]=$(k).value;localStorage.setItem('poultryCard',JSON.stringify(data));summary();}
 function setTab(name){document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('hidden',x.id!==name));document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('active',b.dataset.tab===name));localStorage.setItem('poultryActiveTab',name);}
 document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));
 $('week').innerHTML=Array.from({length:12},(_,i)=>'<option value="'+i+'">الأسبوع '+(i+1)+'</option>').join('');
@@ -157,6 +157,7 @@ $('print').onclick=()=>{
  printShell('تقرير الدفعة',html);
 };
 $('printFull').onclick=()=>{
+ const t=totals();
  const daily=[];
  data.weeks.forEach((w,wi)=>days.forEach((d,di)=>{
   const m=w.mort[di],f=w.feed[di];
