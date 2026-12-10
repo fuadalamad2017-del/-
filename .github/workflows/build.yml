@@ -20,7 +20,7 @@ jobs:
           node - <<'NODE'
           const fs = require('fs');
           const html = fs.readFileSync('www/index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script(?:\\s[^>]*)?>([\\s\\S]*?)<\\/script>/gi)].map(m => m[1]).filter(s => s.trim());
+          const scripts = html.split('<script>').slice(1).map(part => part.split('</script>')[0]).filter(s => s.trim());
           for (const script of scripts) new Function(script);
           JSON.parse(fs.readFileSync('www/manifest.webmanifest', 'utf8'));
           const required = ['الحملة الثامنة', 'بيانات التسويق — 8 حملات مستقلة', 'تم تطوير هذا البرنامج بواسطة فؤاد العماد'];
