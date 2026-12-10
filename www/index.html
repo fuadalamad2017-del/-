@@ -126,8 +126,14 @@ function recordedDays(){
  return seen.size;
 }
 function printShell(title,body){
+ const report='<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+title+'</title><style>body{font-family:Tahoma,Arial,sans-serif;direction:rtl;color:#111;padding:16px;font-size:13px}h1{text-align:center;color:#14532d;font-size:21px;margin:0 0 8px}h2{color:#14532d;border-bottom:1px solid #aaa;padding-bottom:6px;margin-top:18px;font-size:16px}.print-note{font-size:11px;color:#555;text-align:center;margin-bottom:14px}.meta{line-height:2;font-size:13px}table{width:100%;border-collapse:collapse;margin:8px 0;font-size:12px}th,td{border:1px solid #888;padding:7px;text-align:center}tr{page-break-inside:avoid}th{background:#edf5ee}</style></head><body><h1>🐔 عالم الدواجن — '+title+'</h1><div class="print-note">تم تطوير هذا البرنامج بواسطة فؤاد العماد</div>'+body+'</body></html>';
  $('printArea').innerHTML='<h1>🐔 عالم الدواجن — '+title+'</h1><div class="print-note">تم تطوير هذا البرنامج بواسطة فؤاد العماد</div>'+body;
- if(window.cordova&&cordova.plugins&&cordova.plugins.printer){cordova.plugins.printer.print($('printArea'),{name:'تقرير عالم الدواجن',duplex:'none'},function(){});}else{window.print();}
+ if(window.cordova&&cordova.plugins&&cordova.plugins.printer){
+   try{cordova.plugins.printer.print(report,{name:'تقرير عالم الدواجن',duplex:'none',orientation:'portrait'},function(){},function(err){alert('تعذر فتح الطباعة: '+(err||'يرجى المحاولة مجدداً'));});}
+   catch(err){alert('حدث خطأ في الطباعة: '+err.message);}
+ }else{
+   alert('خدمة الطباعة غير متاحة في هذه النسخة. يرجى تحديث التطبيق.');
+ }
 }
 $('print').onclick=()=>{
  const t=totals(),duration=recordedDays();
