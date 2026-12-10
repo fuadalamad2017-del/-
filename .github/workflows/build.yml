@@ -30,7 +30,7 @@ jobs:
           NODE
       - run: npm install -g cordova
       - run: cordova platform add android
-      - run: cordova plugin add cordova-plugin-printer-stom
+      - run: cordova plugin add cordova-plugin-printer
       - run: cordova build android --debug
       - uses: actions/upload-artifact@v4
         with:
