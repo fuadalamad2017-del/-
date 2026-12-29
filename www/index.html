@@ -7,8 +7,14 @@
 <style>
 :root{--g:#14532d;--g2:#237747;--bg:#f2f6f2;--line:#dce7dd;--ink:#1c2a20}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Tahoma,Arial,sans-serif;color:var(--ink);padding-bottom:25px}
-header{background:linear-gradient(125deg,#103b27,#237747);color:white;padding:22px 15px;border-radius:0 0 24px 24px}
-header h1{margin:0 0 8px;font-size:24px}header p{margin:5px 0;font-size:12px;line-height:1.8}
+header{background:linear-gradient(125deg,#103b27 0%,#14532d 55%,#237747 100%);color:white;padding:24px 16px 26px;border-radius:0 0 28px 28px;box-shadow:0 8px 24px #103b2726}
+.hero{display:flex;align-items:center;gap:15px;max-width:850px;margin:auto}
+.hero-photo{width:86px;height:86px;flex:0 0 86px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 3px 12px #0003}
+.hero-copy{min-width:0;flex:1}.hero h1{margin:0 0 7px;font-size:25px}.hero p{margin:5px 0;font-size:13px;line-height:1.8;color:#e1f2e5}
+.developer-link{display:flex;align-items:center;gap:9px;width:fit-content;max-width:100%;margin:16px 0 0 auto;padding:8px 12px;border:1px solid #ffffff55;border-radius:16px;background:#ffffff18;color:#fff;text-decoration:none;font-size:13px;font-weight:bold;box-shadow:inset 0 1px #ffffff20}
+.developer-link img{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #ffffffaa}
+.developer-link:active{background:#ffffff30;transform:scale(.99)}
+@media(max-width:390px){.hero-photo{width:72px;height:72px;flex-basis:72px}.hero h1{font-size:21px}.hero p{font-size:11px}.developer-link{font-size:11px}}
 main{width:min(850px,100%);margin:auto;padding:12px}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;position:sticky;top:5px;z-index:4;background:#f2f6f2ed;padding:7px;border-radius:14px}
 button{border:0;border-radius:11px;padding:12px;background:var(--g);color:white;font:inherit;font-size:13px;font-weight:bold;cursor:pointer}
@@ -45,7 +51,7 @@ input[type=number]{direction:ltr;text-align:center}
 </head>
 <body>
 <script src="cordova.js"></script>
-<header><h1>🐔 عالم الدواجن</h1><p>الكرت الإلكتروني لمتابعة الدفعات — 12 أسبوعًا</p><p>مرحباً بك — تم تطوير هذا البرنامج بواسطة فؤاد العماد.</p></header>
+<header><div class="hero"><img class="hero-photo" src="data:image/webp;base64,AVATAR_DATA" alt="صورة مطور التطبيق"><div class="hero-copy"><h1>🐔 عالم الدواجن</h1><p>الكرت الإلكتروني لمتابعة الدفعات — 12 أسبوعًا</p><p>إدارة ومتابعة الدفعات بسهولة ودقة.</p></div></div><a class="developer-link" href="https://wa.me/message/INEU6RYRKGV4M1?src=qr" target="_blank" rel="noopener"><img src="data:image/webp;base64,AVATAR_DATA" alt=""><span>مطور النظام: فؤاد العماد · تواصل واتساب</span><span aria-hidden="true">↗</span></a></header>
 <main>
 <nav class="tabs">
 <button data-tab="home" class="active" type="button">🏠 الرئيسية</button><button data-tab="chicken" type="button">🐔 بيانات الدجاج</button><button data-tab="feed" type="button">🌾 بيانات العلف</button><button data-tab="marketing" type="button">🛒 بيانات التسويق</button>
